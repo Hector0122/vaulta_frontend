@@ -6542,10 +6542,10 @@ react-native-safe-area-context@^5.11.1, "react-native-safe-area-context@>= 4.0.0
   resolved "https://registry.npmjs.org/react-native-safe-area-context/-/react-native-safe-area-context-5.11.1.tgz"
   integrity sha512-yCltXXwhwp42vMqfhAsH5BWgAysbLNgwfn3PDwNpOn/CgwfM+eMWgScZIbHbMzJYNLi5bKJEOIUEG4RwKNiECA==
 
-"react-native-screens@>= 4.0.0", react-native-screens@~4.26.2:
-  version "4.26.2"
-  resolved "https://registry.npmjs.org/react-native-screens/-/react-native-screens-4.26.2.tgz"
-  integrity sha512-2XnWsZToKj76trGtEZzx5ELD/qOICFEprEeUntImmitQFVUkea27fiWdUSITArI356Y1qynpXZINW+Unbhky/A==
+"react-native-screens@>= 4.0.0", react-native-screens@~4.25.2:
+  version "4.25.2"
+  resolved "https://registry.npmjs.org/react-native-screens/-/react-native-screens-4.25.2.tgz"
+  integrity sha512-1Nj1fusFd+rIMKU/qC9yGKVG+3ofh11d3OdBQKL1iVvQfKvcB8vhvTGQf2TkfxW3bamxN+hCZIXmNuU0mRkyDg==
   dependencies:
     react-freeze "^1.0.0"
     warn-once "^0.1.0"
@@ -6611,7 +6611,7 @@ react-native-worklets@^0.11.5, "react-native-worklets@0.10.x - 0.11.x":
     convert-source-map "^2.0.0"
     semver "^7.7.4"
 
-react-native@*, "react-native@^0.0.0-0 || >=0.65 <1.0", "react-native@>= 0.30.0", "react-native@>= 0.61.5", react-native@>=0.59, react-native@>=0.59.0, react-native@>=0.60.0, react-native@>=0.71.0, "react-native@0.83 - 0.86", react-native@0.83.10:
+react-native@*, "react-native@^0.0.0-0 || >=0.65 <1.0", "react-native@>= 0.30.0", "react-native@>= 0.61.5", react-native@>=0.59, react-native@>=0.59.0, react-native@>=0.60.0, react-native@>=0.71.0, react-native@>=0.82.0, "react-native@0.83 - 0.86", react-native@0.83.10:
   version "0.83.10"
   resolved "https://registry.npmjs.org/react-native/-/react-native-0.83.10.tgz"
   integrity sha512-4gbmtAyfC0F4jU2hl/l/HZbRIfRl0d5RdHNpJLf7sT/0zhYDEhiFcFk7ii2utl7O8BIHRUmGe/anfWP3DNPTZw==
