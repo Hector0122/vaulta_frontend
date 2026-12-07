@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react'
 import { View, Text, TouchableOpacity, Modal, ActivityIndicator, StyleSheet } from 'react-native'
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons'
 import LazyCalendar from './LazyCalendar'
-import { radius, iconSize } from '../tokens'
+import { radius, iconSize, spacing } from '../tokens'
 import type { ThemeColors } from '../theme'
 
 type Props = {
@@ -54,10 +54,10 @@ export default function SelectDateRangeModal({
 
   const markedDates: Record<string, any> = {}
   if (dateFrom) {
-    markedDates[dateFrom] = { selected: true, startingDay: true, color: colors.primary }
+    markedDates[dateFrom] = { selected: true, startingDay: true, color: colors.primary, textColor: colors.onPrimary }
   }
   if (dateTo) {
-    markedDates[dateTo] = { selected: true, endingDay: true, color: colors.primary }
+    markedDates[dateTo] = { selected: true, endingDay: true, color: colors.primary, textColor: colors.onPrimary }
   }
   if (dateFrom && dateTo) {
     const s = new Date(dateFrom)
@@ -133,6 +133,7 @@ export default function SelectDateRangeModal({
             theme={{
               todayTextColor: colors.primary,
               selectedDayBackgroundColor: colors.primary,
+              selectedDayTextColor: colors.onPrimary,
               arrowColor: colors.primary,
               calendarBackground: colors.background,
               dayTextColor: colors.text,
@@ -159,9 +160,9 @@ export default function SelectDateRangeModal({
               onPress={() => dateFrom && dateTo && onConfirm(dateFrom, dateTo)}
             >
               {loading ? (
-                <ActivityIndicator size="small" color="#fff" />
+                <ActivityIndicator size="small" color={colors.onPrimary} />
               ) : (
-                <Text style={[styles.modalBtnText, styles.modalBtnTextLight]}>
+                <Text style={[styles.modalBtnText, { color: colors.onPrimary }]}>
                   Seleccionar
                 </Text>
               )}
@@ -182,37 +183,36 @@ const styles = StyleSheet.create({
   modalContent: {
     borderTopLeftRadius: 16,
     borderTopRightRadius: 16,
-    padding: 20,
-    paddingBottom: 40,
+    padding: spacing.lg,
+    paddingBottom: spacing.xxxl,
   },
   modalHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 12,
+    marginBottom: spacing.sm,
   },
   modalTitle: { fontSize: 17, fontWeight: '600' },
   presetRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 8,
-    marginBottom: 12,
+    gap: spacing.xs,
+    marginBottom: spacing.sm,
   },
   presetChip: {
     borderWidth: 1,
     borderRadius: radius.pill,
     paddingVertical: 6,
-    paddingHorizontal: 12,
+    paddingHorizontal: spacing.sm,
   },
   presetText: { fontSize: 13, fontWeight: '500' },
-  modalActions: { flexDirection: 'row', gap: 12, marginTop: 16 },
+  modalActions: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.md },
   modalBtn: {
     flex: 1,
-    paddingVertical: 12,
+    paddingVertical: spacing.sm,
     borderRadius: radius.sm,
     alignItems: 'center',
   },
   modalBtnOutline: { borderWidth: 1 },
   modalBtnText: { fontSize: 15, fontWeight: '600' },
-  modalBtnTextLight: { color: '#fff' },
 })

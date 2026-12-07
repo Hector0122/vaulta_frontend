@@ -60,7 +60,7 @@ import type { Photo, ListItem } from './utils'
 import { flattenWithHeaders, dateRange } from './utils'
 import { PhotoGridItem } from './PhotoGridItem'
 import { HomeEmptyState } from './HomeEmptyState'
-import { iconSize } from '../../tokens'
+import { iconSize, spacing } from '../../tokens'
 
 type HomeStackParamList = {
   Main: undefined
@@ -1012,7 +1012,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 8,
+    paddingHorizontal: spacing.xs,
     paddingVertical: 6,
   },
   dateLabel: { fontSize: 18, fontWeight: 'bold' },
@@ -1020,7 +1020,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 16,
+    paddingHorizontal: spacing.md,
     paddingVertical: 10,
   },
   selectionCount: { fontSize: 16, fontWeight: '600' },
@@ -1028,7 +1028,7 @@ const styles = StyleSheet.create({
   scrollView: { flex: 1 },
   scrollContent: { flexGrow: 1 },
   flashList: { flex: 1 },
-  loadingMoreContainer: { paddingVertical: 20 },
-  allLoadedContainer: { paddingVertical: 12 },
+  loadingMoreContainer: { paddingVertical: spacing.lg },
+  allLoadedContainer: { paddingVertical: spacing.sm },
   allLoadedText: { textAlign: 'center', fontSize: 13 },
 })

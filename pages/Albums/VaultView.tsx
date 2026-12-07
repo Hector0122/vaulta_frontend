@@ -16,7 +16,7 @@ import { NitroImage } from 'react-native-nitro-image'
 import { useNavigation } from '@react-navigation/native'
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons'
 import { useTheme } from '../../theme'
-import { radius, iconSize } from '../../tokens'
+import { radius, iconSize, spacing } from '../../tokens'
 import { fetchVault, removePhotosFromAlbum, createAlbum } from '../../api/client'
 import { useToast } from '../../context/ToastContext'
 import AsyncStorage from '@react-native-async-storage/async-storage'
@@ -247,7 +247,7 @@ export default function VaultView() {
                     { backgroundColor: colors.primary + 'cc' },
                   ]}
                 >
-                  <Icon name="check" size={iconSize.md} color="#fff" />
+                  <Icon name="check" size={iconSize.md} color={colors.onPrimary} />
                 </View>
               )}
             </TouchableOpacity>
@@ -389,7 +389,7 @@ export default function VaultView() {
             disabled={pin.length !== 4}
             onPress={handleSetPin}
           >
-            <Text style={styles.pinConfirmText}>Confirmar PIN</Text>
+            <Text style={[styles.pinConfirmText, { color: pin.length === 4 ? colors.onPrimary : '#fff' }]}>Confirmar PIN</Text>
           </TouchableOpacity>
         )}
       </View>
@@ -450,7 +450,7 @@ export default function VaultView() {
           style={[styles.fab, { backgroundColor: colors.primary }]}
           onPress={() => setShowCreate(true)}
         >
-          <Icon name="plus" size={iconSize.lg} color="#fff" />
+          <Icon name="plus" size={iconSize.lg} color={colors.onPrimary} />
         </TouchableOpacity>
 
         <Modal visible={showCreate} transparent animationType="fade">
@@ -480,9 +480,9 @@ export default function VaultView() {
                   disabled={creating}
                 >
                   {creating ? (
-                    <ActivityIndicator size="small" color="#fff" />
+                    <ActivityIndicator size="small" color={colors.onPrimary} />
                   ) : (
-                    <Text style={[styles.modalBtnText, styles.modalBtnTextLight]}>Crear</Text>
+                    <Text style={[styles.modalBtnText, { color: colors.onPrimary }]}>Crear</Text>
                   )}
                 </TouchableOpacity>
               </View>
@@ -523,16 +523,16 @@ export default function VaultView() {
             },
           ]}
         >
-          <Text style={styles.actionCount}>
+          <Text style={[styles.actionCount, { color: colors.onPrimary }]}>
             {selected.size} seleccionada(s)
           </Text>
           <View style={styles.actionActions}>
             <TouchableOpacity style={styles.actionBtn} onPress={handleRemove}>
-              <Icon name="minus-circle-outline" size={iconSize.sm} color="#fff" />
-              <Text style={styles.actionBtnLabel}>Quitar</Text>
+              <Icon name="minus-circle-outline" size={iconSize.sm} color={colors.onPrimary} />
+              <Text style={[styles.actionBtnLabel, { color: colors.onPrimary }]}>Quitar</Text>
             </TouchableOpacity>
             <TouchableOpacity style={styles.actionBtn} onPress={clearSelection}>
-              <Icon name="close" size={iconSize.sm} color="#fff" />
+              <Icon name="close" size={iconSize.sm} color={colors.onPrimary} />
             </TouchableOpacity>
           </View>
         </View>
@@ -576,16 +576,16 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    paddingHorizontal: 32,
+    paddingHorizontal: spacing.xxl,
   },
-  emptyText: { fontSize: 16, marginTop: 16 },
-  emptySubtext: { fontSize: 13, marginTop: 8, textAlign: 'center' },
+  emptyText: { fontSize: 16, marginTop: spacing.md },
+  emptySubtext: { fontSize: 13, marginTop: spacing.xs, textAlign: 'center' },
   topBar: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 12,
-    paddingVertical: 8,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xs,
     borderBottomWidth: 1,
   },
   topCount: { fontSize: 13 },
@@ -593,19 +593,19 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 12,
-    paddingVertical: 8,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xs,
     borderBottomWidth: 1,
   },
-  actionCount: { color: '#fff', fontSize: 13, fontWeight: '600' },
+  actionCount: { fontSize: 13, fontWeight: '600' },
   actionBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 3,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
+    paddingHorizontal: spacing.xs,
+    paddingVertical: spacing.xxs,
   },
-  actionBtnLabel: { color: '#fff', fontSize: 12 },
+  actionBtnLabel: { fontSize: 12 },
   checkOverlay: {
     position: 'absolute',
     top: 4,
@@ -619,24 +619,24 @@ const styles = StyleSheet.create({
   pinContainer: {
     justifyContent: 'center',
     alignItems: 'center',
-    paddingHorizontal: 32,
+    paddingHorizontal: spacing.xxl,
   },
   pinTitle: {
     fontSize: 18,
     fontWeight: '600',
-    marginTop: 16,
+    marginTop: spacing.md,
     textAlign: 'center',
   },
-  pinSubtitle: { fontSize: 13, marginTop: 8, textAlign: 'center' },
-  pinDots: { flexDirection: 'row', gap: 16, marginTop: 28, marginBottom: 8 },
+  pinSubtitle: { fontSize: 13, marginTop: spacing.xs, textAlign: 'center' },
+  pinDots: { flexDirection: 'row', gap: spacing.md, marginTop: 28, marginBottom: spacing.xs },
   pinDot: { width: 18, height: 18, borderRadius: 9 },
-  pinError: { color: '#ff5252', fontSize: 14, marginTop: 4 },
+  pinError: { color: '#ff5252', fontSize: 14, marginTop: spacing.xxs },
   pinPad: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     justifyContent: 'center',
-    gap: 16,
-    marginTop: 24,
+    gap: spacing.md,
+    marginTop: spacing.xl,
     maxWidth: 280,
   },
   pinKey: {
@@ -648,32 +648,32 @@ const styles = StyleSheet.create({
   },
   pinKeyText: { fontSize: 24, fontWeight: '500' },
   pinConfirmBtn: {
-    marginTop: 24,
+    marginTop: spacing.xl,
     borderRadius: radius.sm,
-    paddingHorizontal: 32,
+    paddingHorizontal: spacing.xxl,
     paddingVertical: 14,
   },
-  pinConfirmText: { color: '#fff', fontSize: 16, fontWeight: '600' },
+  pinConfirmText: { fontSize: 16, fontWeight: '600' },
   biometricKey: {
     width: 80,
     height: 80,
     borderRadius: 40,
     justifyContent: 'center',
     alignItems: 'center',
-    marginTop: 16,
+    marginTop: spacing.md,
   },
-  biometricLabel: { fontSize: 12, marginTop: 4 },
+  biometricLabel: { fontSize: 12, marginTop: spacing.xxs },
   vaultBadge: { position: 'absolute', bottom: 4, right: 4 },
   loadingCentered: { flex: 1 },
-  actionActions: { flexDirection: 'row', gap: 4 },
-  albumList: { padding: 16 },
+  actionActions: { flexDirection: 'row', gap: spacing.xxs },
+  albumList: { padding: spacing.md },
   albumCard: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    padding: 16,
+    padding: spacing.md,
     borderRadius: radius.sm,
-    marginBottom: 12,
+    marginBottom: spacing.sm,
   },
   albumCardContent: { flexDirection: 'row', alignItems: 'center', flex: 1 },
   albumCoverThumb: { width: 44, height: 44, borderRadius: radius.sm },
@@ -684,21 +684,21 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  albumCardText: { marginLeft: 12, flex: 1 },
+  albumCardText: { marginLeft: spacing.sm, flex: 1 },
   albumCardTitle: { fontSize: 16, fontWeight: '600' },
   albumCardSubtitle: { fontSize: 13, marginTop: 2 },
   allPrivatesCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    padding: 16,
+    padding: spacing.md,
     borderRadius: radius.sm,
     borderWidth: 1,
-    marginBottom: 16,
+    marginBottom: spacing.md,
     gap: 10,
   },
   allPrivatesText: { fontSize: 16, fontWeight: '600', flex: 1 },
   allPrivatesCount: { fontSize: 13 },
-  sectionLabel: { fontSize: 13, fontWeight: '600', marginBottom: 12, marginTop: 4 },
+  sectionLabel: { fontSize: 13, fontWeight: '600', marginBottom: spacing.sm, marginTop: spacing.xxs },
   fab: {
     position: 'absolute',
     right: 20,
@@ -715,29 +715,28 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0,0,0,0.5)',
     justifyContent: 'center',
     alignItems: 'center',
-    padding: 32,
+    padding: spacing.xxl,
   },
   createCard: {
     width: '100%',
     borderRadius: radius.md,
-    padding: 24,
+    padding: spacing.xl,
     elevation: 8,
   },
-  modalTitle: { fontSize: 17, fontWeight: '600', marginBottom: 16 },
+  modalTitle: { fontSize: 17, fontWeight: '600', marginBottom: spacing.md },
   createInput: {
     borderWidth: 1,
     borderRadius: radius.sm,
-    padding: 12,
+    padding: spacing.sm,
     fontSize: 16,
   },
-  modalActions: { flexDirection: 'row', gap: 12, marginTop: 16 },
+  modalActions: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.md },
   modalBtn: {
     flex: 1,
-    paddingVertical: 12,
+    paddingVertical: spacing.sm,
     borderRadius: radius.sm,
     alignItems: 'center',
   },
   modalBtnOutline: { borderWidth: 1 },
   modalBtnText: { fontSize: 15, fontWeight: '600' },
-  modalBtnTextLight: { color: '#fff' },
 })

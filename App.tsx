@@ -42,6 +42,7 @@ import { runAutoSync } from './api/autoSync';
 import { checkForUpdate } from './api/updates';
 import { cleanupPrivateFaces } from './api/client';
 import type { TabParamList, StackParamList } from './types/navigation';
+import { spacing } from './tokens';
 
 const Tab = createBottomTabNavigator<TabParamList>();
 const Stack = createNativeStackNavigator<StackParamList>();
@@ -133,7 +134,7 @@ function BiometricGate() {
 }
 
 const biometricStyles = StyleSheet.create({
-  container: { flex: 1, justifyContent: 'center', alignItems: 'center', gap: 16 },
+  container: { flex: 1, justifyContent: 'center', alignItems: 'center', gap: spacing.md },
   text: { fontSize: 16 },
 })
 
@@ -310,7 +311,7 @@ function App() {
 
 const styles = StyleSheet.create({
   loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center' },
-  loadingSpinner: { marginTop: 32 },
+  loadingSpinner: { marginTop: spacing.xxl },
   root: { flex: 1 },
 })
 

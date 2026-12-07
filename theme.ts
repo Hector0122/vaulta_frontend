@@ -19,6 +19,7 @@ export type ThemeColors = {
   border: string
   borderLight: string
   primary: string
+  onPrimary: string
   accent: string
   danger: string
   favorite: string
@@ -43,6 +44,7 @@ const light: ThemeColors = {
   border: base.border,
   borderLight: base.borderLight,
   primary: base.primary,
+  onPrimary: base.onPrimary,
   accent: base.accent,
   danger: base.danger,
   favorite: base.accent,
@@ -67,6 +69,7 @@ const dark: ThemeColors = {
   border: baseDark.border,
   borderLight: baseDark.borderLight,
   primary: baseDark.primary,
+  onPrimary: baseDark.onPrimary,
   accent: baseDark.accent,
   danger: baseDark.danger,
   favorite: baseDark.accent,

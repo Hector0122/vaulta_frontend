@@ -14,7 +14,7 @@ import Animated, {
 } from 'react-native-reanimated'
 import { useTheme } from '../theme'
 import type { ThemeColors } from '../theme'
-import { radius } from '../tokens'
+import { radius, spacing } from '../tokens'
 
 export function SkeletonBox({
   width,
@@ -111,14 +111,14 @@ export function SkeletonAlbumList({
 
 const styles = StyleSheet.create({
   photoGridWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 2 },
-  albumListPad: { padding: 16 },
+  albumListPad: { padding: spacing.md },
   albumRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    padding: 16,
+    padding: spacing.md,
     borderRadius: radius.sm,
-    marginBottom: 12,
+    marginBottom: spacing.sm,
   },
-  albumRowRight: { marginLeft: 12, flex: 1 },
+  albumRowRight: { marginLeft: spacing.sm, flex: 1 },
   albumBoxSpacer: { marginTop: 6 },
 })
