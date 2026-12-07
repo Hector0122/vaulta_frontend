@@ -3,7 +3,7 @@ import { View, Text, TouchableOpacity } from 'react-native'
 import { StyleSheet } from 'react-native'
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons'
 import type { ThemeColors } from '../theme'
-import { iconSize } from '../tokens'
+import { iconSize, spacing } from '../tokens'
 
 type Props = {
   selectedCount: number
@@ -72,9 +72,9 @@ const styles = StyleSheet.create({
     justifyContent: 'space-around',
     alignItems: 'center',
     paddingVertical: 14,
-    paddingHorizontal: 4,
+    paddingHorizontal: spacing.xxs,
   },
   // flex: 1 para que los 7 botones quepan en pantallas angostas
   action: { flex: 1, alignItems: 'center', paddingVertical: 6 },
-  label: { color: '#fff', fontSize: 11, marginTop: 4 },
+  label: { color: '#fff', fontSize: 11, marginTop: spacing.xxs },
 })

@@ -16,7 +16,7 @@ import { useNavigation, useRoute } from '@react-navigation/native'
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons'
 import LazyCalendar from '../../components/LazyCalendar'
 import { useTheme } from '../../theme'
-import { radius, iconSize } from '../../tokens'
+import { radius, iconSize, spacing } from '../../tokens'
 import {
   authenticatedGet,
   exportAlbum,
@@ -175,7 +175,7 @@ export default function AlbumView() {
                     { backgroundColor: colors.primary + 'cc' },
                   ]}
                 >
-                  <Icon name="check" size={iconSize.md} color="#fff" />
+                  <Icon name="check" size={iconSize.md} color={colors.onPrimary} />
                 </View>
               )}
             </TouchableOpacity>
@@ -291,8 +291,8 @@ export default function AlbumView() {
               }
             }}
           >
-            <Icon name="file-download-outline" size={iconSize.sm} color="#fff" />
-            <Text style={styles.topBtnText}>Exportar</Text>
+            <Icon name="file-download-outline" size={iconSize.sm} color={colors.onPrimary} />
+            <Text style={[styles.topBtnText, { color: colors.onPrimary }]}>Exportar</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -322,20 +322,20 @@ export default function AlbumView() {
             },
           ]}
         >
-          <Text style={styles.actionCount}>
+          <Text style={[styles.actionCount, { color: colors.onPrimary }]}>
             {selected.size} seleccionada(s)
           </Text>
           <View style={styles.actionActions}>
             <TouchableOpacity style={styles.actionBtn} onPress={handleSetCover}>
-              <Icon name="image-outline" size={iconSize.sm} color="#fff" />
-              <Text style={styles.actionBtnLabel}>Portada</Text>
+              <Icon name="image-outline" size={iconSize.sm} color={colors.onPrimary} />
+              <Text style={[styles.actionBtnLabel, { color: colors.onPrimary }]}>Portada</Text>
             </TouchableOpacity>
             <TouchableOpacity style={styles.actionBtn} onPress={handleRemove}>
-              <Icon name="minus-circle-outline" size={iconSize.sm} color="#fff" />
-              <Text style={styles.actionBtnLabel}>Quitar</Text>
+              <Icon name="minus-circle-outline" size={iconSize.sm} color={colors.onPrimary} />
+              <Text style={[styles.actionBtnLabel, { color: colors.onPrimary }]}>Quitar</Text>
             </TouchableOpacity>
             <TouchableOpacity style={styles.actionBtn} onPress={clearSelection}>
-              <Icon name="close" size={iconSize.sm} color="#fff" />
+              <Icon name="close" size={iconSize.sm} color={colors.onPrimary} />
             </TouchableOpacity>
           </View>
         </View>
@@ -354,7 +354,7 @@ export default function AlbumView() {
               style={[styles.addBtn, { backgroundColor: colors.primary }]}
               onPress={clearDateFilter}
             >
-              <Text style={styles.addBtnText}>Limpiar filtro</Text>
+              <Text style={[styles.addBtnText, { color: colors.onPrimary }]}>Limpiar filtro</Text>
             </TouchableOpacity>
           )}
         </View>
@@ -412,6 +412,7 @@ export default function AlbumView() {
                         selected: true,
                         startingDay: true,
                         color: colors.primary,
+                        textColor: colors.onPrimary,
                       },
                     }
                   : {}),
@@ -421,6 +422,7 @@ export default function AlbumView() {
                         selected: true,
                         endingDay: true,
                         color: colors.primary,
+                        textColor: colors.onPrimary,
                       },
                     }
                   : {}),
@@ -451,6 +453,7 @@ export default function AlbumView() {
               theme={{
                 todayTextColor: colors.primary,
                 selectedDayBackgroundColor: colors.primary,
+                selectedDayTextColor: colors.onPrimary,
                 arrowColor: colors.primary,
                 calendarBackground: colors.background,
                 dayTextColor: colors.text,
@@ -483,7 +486,7 @@ export default function AlbumView() {
                 disabled={!dateFrom || !dateTo}
                 onPress={applyDateFilter}
               >
-                <Text style={[styles.modalBtnText, styles.modalBtnTextLight]}>
+                <Text style={[styles.modalBtnText, { color: colors.onPrimary }]}>
                   Aplicar
                 </Text>
               </TouchableOpacity>
@@ -540,7 +543,7 @@ export default function AlbumView() {
                 style={[styles.modalBtn, { backgroundColor: colors.primary }]}
                 onPress={handleRename}
               >
-                <Text style={[styles.modalBtnText, styles.modalBtnTextLight]}>
+                <Text style={[styles.modalBtnText, { color: colors.onPrimary }]}>
                   Guardar
                 </Text>
               </TouchableOpacity>
@@ -554,64 +557,64 @@ export default function AlbumView() {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  list: { paddingHorizontal: 4 },
+  list: { paddingHorizontal: spacing.xxs },
   row: { flexDirection: 'row' },
   emptyState: { flex: 1, justifyContent: 'center', alignItems: 'center' },
-  emptyText: { fontSize: 16, marginTop: 16 },
+  emptyText: { fontSize: 16, marginTop: spacing.md },
   addBtn: {
-    marginTop: 16,
+    marginTop: spacing.md,
     borderRadius: radius.sm,
-    paddingHorizontal: 24,
-    paddingVertical: 12,
+    paddingHorizontal: spacing.xl,
+    paddingVertical: spacing.sm,
   },
-  addBtnText: { color: '#fff', fontWeight: '600' },
+  addBtnText: { fontWeight: '600' },
   topBar: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 12,
-    paddingVertical: 8,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xs,
     borderBottomWidth: 1,
   },
   topCount: { fontSize: 13 },
   topBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: spacing.xxs,
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: radius.sm,
   },
-  topBtnText: { color: '#fff', fontSize: 13, fontWeight: '600' },
+  topBtnText: { fontSize: 13, fontWeight: '600' },
   filterChip: {
     flexDirection: 'row',
     alignItems: 'center',
     alignSelf: 'flex-start',
-    marginHorizontal: 12,
+    marginHorizontal: spacing.sm,
     marginVertical: 6,
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: radius.pill,
-    gap: 4,
+    gap: spacing.xxs,
   },
   filterChipText: { fontSize: 12, fontWeight: '500' },
   actionBar: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 12,
-    paddingVertical: 8,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xs,
     borderBottomWidth: 1,
   },
-  actionCount: { color: '#fff', fontSize: 13, fontWeight: '600' },
+  actionCount: { fontSize: 13, fontWeight: '600' },
   actionBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 3,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
+    paddingHorizontal: spacing.xs,
+    paddingVertical: spacing.xxs,
   },
-  actionBtnLabel: { color: '#fff', fontSize: 12 },
+  actionBtnLabel: { fontSize: 12 },
   checkOverlay: {
     position: 'absolute',
     top: 4,
@@ -630,41 +633,40 @@ const styles = StyleSheet.create({
   modalContent: {
     borderTopLeftRadius: 16,
     borderTopRightRadius: 16,
-    padding: 20,
-    paddingBottom: 40,
+    padding: spacing.lg,
+    paddingBottom: spacing.xxxl,
   },
   modalHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 8,
+    marginBottom: spacing.xs,
   },
   modalTitle: { fontSize: 17, fontWeight: '600' },
-  modalActions: { flexDirection: 'row', gap: 12, marginTop: 16 },
+  modalActions: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.md },
   modalBtn: {
     flex: 1,
-    paddingVertical: 12,
+    paddingVertical: spacing.sm,
     borderRadius: radius.sm,
     alignItems: 'center',
   },
   modalBtnText: { fontSize: 15, fontWeight: '600' },
   renameCard: {
-    marginHorizontal: 32,
+    marginHorizontal: spacing.xxl,
     borderRadius: radius.md,
-    padding: 24,
+    padding: spacing.xl,
     elevation: 8,
   },
   renameInput: {
     borderWidth: 1,
     borderRadius: radius.sm,
-    padding: 12,
+    padding: spacing.sm,
     fontSize: 16,
   },
-  headerRightBtn: { marginRight: 16 },
+  headerRightBtn: { marginRight: spacing.md },
   loadingCentered: { flex: 1 },
-  topActions: { flexDirection: 'row', gap: 8 },
-  actionActions: { flexDirection: 'row', gap: 4 },
+  topActions: { flexDirection: 'row', gap: spacing.xs },
+  actionActions: { flexDirection: 'row', gap: spacing.xxs },
   modalBtnOutline: { borderWidth: 1 },
-  modalBtnTextLight: { color: '#fff' },
-  modalTitleSpaced: { marginBottom: 12 },
+  modalTitleSpaced: { marginBottom: spacing.sm },
 })

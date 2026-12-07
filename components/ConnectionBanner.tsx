@@ -3,7 +3,7 @@ import { View, Text, StyleSheet } from 'react-native'
 import NetInfo from '@react-native-community/netinfo'
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons'
 import { useTheme } from '../theme'
-import { iconSize } from '../tokens'
+import { iconSize, spacing } from '../tokens'
 
 export default function ConnectionBanner() {
   const { colors } = useTheme()
@@ -32,7 +32,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: 6,
-    paddingHorizontal: 16,
+    paddingHorizontal: spacing.md,
   },
   text: { color: '#fff', fontSize: 13, marginLeft: 6, fontWeight: '600' },
 })

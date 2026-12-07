@@ -16,7 +16,7 @@ import Icon from 'react-native-vector-icons/MaterialCommunityIcons'
 import { useAuth } from '../../context/AuthContext'
 import { useTheme } from '../../theme'
 import VaultaLogo from '../../components/VaultaLogo'
-import { radius, iconSize } from '../../tokens'
+import { radius, iconSize, spacing } from '../../tokens'
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
@@ -174,9 +174,9 @@ export default function LoginScreen() {
           disabled={loading}
         >
           {loading ? (
-            <ActivityIndicator color="#fff" />
+            <ActivityIndicator color={colors.onPrimary} />
           ) : (
-            <Text style={styles.buttonText}>
+            <Text style={[styles.buttonText, { color: colors.onPrimary }]}>
               {isRegister ? 'Registrarse' : 'Entrar'}
             </Text>
           )}
@@ -224,8 +224,8 @@ const styles = StyleSheet.create({
   scroll: { flexGrow: 1, justifyContent: 'center' },
   container: {
     flex: 1,
-    paddingHorizontal: 24,
-    paddingBottom: 24,
+    paddingHorizontal: spacing.xl,
+    paddingBottom: spacing.xl,
   },
   brandSection: {
     alignItems: 'center',
@@ -234,26 +234,25 @@ const styles = StyleSheet.create({
   subtitle: {
     fontSize: 16,
     textAlign: 'center',
-    marginBottom: 32,
+    marginBottom: spacing.xxl,
   },
   input: {
     borderWidth: 1,
     borderRadius: radius.sm,
     padding: 14,
     fontSize: 16,
-    marginBottom: 16,
+    marginBottom: spacing.md,
   },
   button: {
     borderRadius: radius.sm,
-    padding: 16,
+    padding: spacing.md,
     alignItems: 'center',
-    marginTop: 8,
+    marginTop: spacing.xs,
   },
   buttonDisabled: {
     opacity: 0.6,
   },
   buttonText: {
-    color: '#fff',
     fontSize: 16,
     fontWeight: '600',
   },
@@ -262,29 +261,29 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderWidth: 1,
     borderRadius: radius.sm,
-    marginBottom: 16,
+    marginBottom: spacing.md,
   },
   passwordInput: {
     flex: 1,
     padding: 14,
     fontSize: 16,
   },
-  eyeBtn: { paddingHorizontal: 12 },
+  eyeBtn: { paddingHorizontal: spacing.sm },
   switchText: {
     textAlign: 'center',
-    marginTop: 24,
+    marginTop: spacing.xl,
     fontSize: 14,
   },
-  divider: { height: 1, marginVertical: 16 },
+  divider: { height: 1, marginVertical: spacing.md },
   biometricBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 8,
+    gap: spacing.xs,
     borderWidth: 1,
     borderRadius: radius.sm,
     padding: 14,
-    marginBottom: 4,
+    marginBottom: spacing.xxs,
   },
   biometricBtnText: {
     fontSize: 15,

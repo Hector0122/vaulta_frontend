@@ -27,4 +27,9 @@ describe('useTheme', () => {
     expect(colors.text).toBe(expectedDark.text);
     expect(colors.primary).toBe('#2BD4CE');
   });
+
+  it('should use dark text on the teal primary (white is below 3:1)', () => {
+    (useThemeMode as jest.Mock).mockReturnValue({ isDark: false });
+    expect(useTheme().colors.onPrimary).toBe('#0A0B0D');
+  });
 });

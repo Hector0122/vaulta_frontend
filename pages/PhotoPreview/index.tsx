@@ -28,7 +28,7 @@ import {
   useNavigation,
   StackActions,
 } from '@react-navigation/native'
-import { motion, radius, iconSize } from '../../tokens'
+import { motion, radius, iconSize, spacing } from '../../tokens'
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons'
 import RNFS from 'react-native-fs'
 import Share from 'react-native-share'
@@ -584,22 +584,22 @@ const pageStyles = StyleSheet.create({
   tagRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    paddingHorizontal: 12,
-    paddingVertical: 8,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xs,
     backgroundColor: '#1a1a1a',
   },
   tagChip: {
     backgroundColor: '#333',
     borderRadius: radius.md,
     paddingHorizontal: 10,
-    paddingVertical: 4,
+    paddingVertical: spacing.xxs,
     marginRight: 6,
-    marginBottom: 4,
+    marginBottom: spacing.xxs,
   },
   tagText: { color: '#ccc', fontSize: 13 },
   tagInputRow: {
     flexDirection: 'row',
-    paddingHorizontal: 12,
+    paddingHorizontal: spacing.sm,
     paddingVertical: 6,
     backgroundColor: '#1a1a1a',
   },
@@ -617,13 +617,13 @@ const pageStyles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-evenly',
     paddingVertical: 14,
-    paddingHorizontal: 4,
+    paddingHorizontal: spacing.xxs,
     backgroundColor: '#111',
   },
   button: {
     alignItems: 'center',
-    paddingHorizontal: 4,
-    paddingVertical: 4,
+    paddingHorizontal: spacing.xxs,
+    paddingVertical: spacing.xxs,
     minWidth: 48,
   },
   deleteButton: {},
@@ -641,15 +641,15 @@ const pageStyles = StyleSheet.create({
   modalContent: {
     borderTopLeftRadius: 16,
     borderTopRightRadius: 16,
-    padding: 16,
-    paddingBottom: 32,
+    padding: spacing.md,
+    paddingBottom: spacing.xxl,
     maxHeight: '50%',
   },
   modalHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 12,
+    marginBottom: spacing.sm,
   },
   modalTitle: { fontSize: 17, fontWeight: '600', color: '#fff' },
   albumRow: {
@@ -662,7 +662,7 @@ const pageStyles = StyleSheet.create({
   albumRowName: { fontSize: 15, fontWeight: '500', color: '#fff', flex: 1 },
   albumRowCount: { fontSize: 13, color: '#999' },
   modalContentDark: { backgroundColor: '#1a1a1a' },
-  emptyAlbumsContainer: { padding: 32, alignItems: 'center' },
+  emptyAlbumsContainer: { padding: spacing.xxl, alignItems: 'center' },
   emptyAlbumsText: { color: '#999', fontSize: 15 },
   albumRowBorder: { borderBottomColor: '#333' },
   scrollView: { flex: 1 },

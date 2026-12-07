@@ -19,7 +19,7 @@ import { useTheme } from '../theme'
 import { useNetwork } from '../context/NetworkContext'
 import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
-import { motion, radius, iconSize } from '../tokens'
+import { motion, radius, iconSize, spacing } from '../tokens'
 import {
   getPendingCount,
   processQueue,
@@ -157,6 +157,9 @@ export default function UploadQueueBanner() {
   const queue = getQueue()
   const failedCount = queue.filter(i => i.status === 'failed').length
 
+  // Sobre primary (subiendo) el texto va en onPrimary; sobre `offline` se queda blanco.
+  const fg = processing ? colors.onPrimary : '#fff'
+
   return (
     <Animated.View
       style={[
@@ -172,16 +175,16 @@ export default function UploadQueueBanner() {
         <Icon
           name={processing ? 'cloud-upload-outline' : 'cloud-outline'}
           size={iconSize.sm}
-          color="#fff"
+          color={fg}
         />
-        <Text style={styles.text}>
+        <Text style={[styles.text, { color: fg }]}>
           {processing
             ? `Subiendo ${run.completed}/${run.total}${
                 run.failed ? ` · ${run.failed} fallaron` : ''
               }…`
             : `${pending} archivo(s) pendiente(s) de subir`}
         </Text>
-        <Icon name="chevron-up" size={iconSize.sm} color="#fff" />
+        <Icon name="chevron-up" size={iconSize.sm} color={fg} />
       </TouchableOpacity>
 
       {failedCount > 0 && !processing && (
@@ -289,27 +292,26 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingVertical: 8,
-    paddingHorizontal: 16,
+    paddingVertical: spacing.xs,
+    paddingHorizontal: spacing.md,
     zIndex: 999,
     elevation: 10,
   },
   content: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: spacing.xs,
     flex: 1,
   },
   text: {
-    color: '#fff',
     fontSize: 13,
     fontWeight: '600',
   },
   retryBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    paddingVertical: 4,
+    gap: spacing.xxs,
+    paddingVertical: spacing.xxs,
     paddingHorizontal: 10,
     borderRadius: radius.xs,
     backgroundColor: 'rgba(255,255,255,0.2)',
@@ -328,13 +330,13 @@ const styles = StyleSheet.create({
     maxHeight: '75%',
     borderTopLeftRadius: 16,
     borderTopRightRadius: 16,
-    padding: 20,
+    padding: spacing.lg,
   },
   sheetHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 12,
+    marginBottom: spacing.sm,
   },
   sheetTitle: {
     fontSize: 17,
@@ -343,7 +345,7 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    gap: spacing.sm,
     paddingVertical: 10,
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
@@ -355,8 +357,8 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   clearBtn: {
-    marginTop: 16,
-    paddingVertical: 12,
+    marginTop: spacing.md,
+    paddingVertical: spacing.sm,
     borderRadius: radius.xs,
     borderWidth: 1,
     alignItems: 'center',

@@ -2,7 +2,7 @@ import React from 'react'
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native'
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons'
 import type { ThemeColors } from '../../theme'
-import { radius, iconSize } from '../../tokens'
+import { radius, iconSize, spacing } from '../../tokens'
 
 type Props = {
   error: string | null
@@ -36,7 +36,7 @@ export function HomeEmptyState({
           style={[styles.retryButton, { backgroundColor: colors.primary }]}
           onPress={() => loadPhotos()}
         >
-          <Text style={styles.retryText}>Reintentar</Text>
+          <Text style={[styles.retryText, { color: colors.onPrimary }]}>Reintentar</Text>
         </TouchableOpacity>
       </View>
     )
@@ -90,16 +90,16 @@ const styles = StyleSheet.create({
   },
   stateContainer: {
     alignItems: 'center',
-    paddingHorizontal: 32,
+    paddingHorizontal: spacing.xxl,
     paddingVertical: 60,
   },
-  stateText: { fontSize: 18, marginTop: 16, textAlign: 'center' },
-  stateSubtext: { fontSize: 14, marginTop: 8, textAlign: 'center' },
+  stateText: { fontSize: 18, marginTop: spacing.md, textAlign: 'center' },
+  stateSubtext: { fontSize: 14, marginTop: spacing.xs, textAlign: 'center' },
   retryButton: {
-    marginTop: 20,
-    paddingHorizontal: 24,
+    marginTop: spacing.lg,
+    paddingHorizontal: spacing.xl,
     paddingVertical: 10,
     borderRadius: radius.sm,
   },
-  retryText: { color: '#fff', fontSize: 16 },
+  retryText: { fontSize: 16 },
 })

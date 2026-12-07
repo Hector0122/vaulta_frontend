@@ -133,7 +133,7 @@ export default function DraftView({ navigation, route }: Props) {
       <View style={[styles.post, { backgroundColor: colors.surface }]}>
         <View style={styles.postHeader}>
           <View style={[styles.avatar, { backgroundColor: colors.primary }]}>
-            <Text style={styles.avatarText}>{displayName[0]?.toUpperCase()}</Text>
+            <Text style={[styles.avatarText, { color: colors.onPrimary }]}>{displayName[0]?.toUpperCase()}</Text>
           </View>
           <Text style={[styles.name, { color: colors.text }]}>{displayName}</Text>
         </View>
@@ -208,7 +208,7 @@ export default function DraftView({ navigation, route }: Props) {
               accessibilityRole="button"
               accessibilityState={{ selected: active }}
             >
-              <Text style={{ color: active ? '#fff' : colors.text, fontWeight: '600' }}>
+              <Text style={{ color: active ? colors.onPrimary : colors.text, fontWeight: '600' }}>
                 {r === '4:5' ? '4:5 vertical' : '1:1 cuadrado'}
               </Text>
             </TouchableOpacity>
@@ -236,11 +236,11 @@ export default function DraftView({ navigation, route }: Props) {
         accessibilityRole="button"
       >
         {preparing ? (
-          <ActivityIndicator color="#fff" />
+          <ActivityIndicator color={colors.onPrimary} />
         ) : (
           <>
-            <Icon name="instagram" size={iconSize.md} color="#fff" />
-            <Text style={styles.primaryText}>Preparar para subir</Text>
+            <Icon name="instagram" size={iconSize.md} color={colors.onPrimary} />
+            <Text style={[styles.primaryText, { color: colors.onPrimary }]}>Preparar para subir</Text>
           </>
         )}
       </TouchableOpacity>
@@ -278,7 +278,7 @@ const styles = StyleSheet.create({
   post: { borderRadius: radius.md, overflow: 'hidden' },
   postHeader: { flexDirection: 'row', alignItems: 'center', padding: spacing.sm },
   avatar: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
-  avatarText: { color: '#fff', fontWeight: '700' },
+  avatarText: { fontWeight: '700' },
   name: { fontWeight: '700', marginLeft: spacing.xs },
   dots: { flexDirection: 'row', justifyContent: 'center', marginTop: spacing.xs },
   dot: { width: 6, height: 6, borderRadius: 3, marginHorizontal: 2 },
@@ -311,7 +311,7 @@ const styles = StyleSheet.create({
     marginTop: spacing.lg,
     gap: spacing.xs,
   },
-  primaryText: { color: '#fff', fontSize: 16, fontWeight: '700' },
+  primaryText: { fontSize: 16, fontWeight: '700' },
   row: { flexDirection: 'row', gap: spacing.xs, marginTop: spacing.sm, marginBottom: spacing.xxl },
   secondaryBtn: {
     flex: 1,

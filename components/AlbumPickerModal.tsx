@@ -3,7 +3,7 @@ import { View, Text, TouchableOpacity, Modal, ScrollView } from 'react-native'
 import { StyleSheet } from 'react-native'
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons'
 import type { ThemeColors } from '../theme'
-import { iconSize } from '../tokens'
+import { iconSize, spacing } from '../tokens'
 
 type Album = { id: string; name: string; _count: { photos: number }; vault?: boolean }
 
@@ -83,15 +83,15 @@ const styles = StyleSheet.create({
   content: {
     borderTopLeftRadius: 16,
     borderTopRightRadius: 16,
-    padding: 16,
-    paddingBottom: 32,
+    padding: spacing.md,
+    paddingBottom: spacing.xxl,
     maxHeight: '50%',
   },
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 12,
+    marginBottom: spacing.sm,
   },
   title: { fontSize: 17, fontWeight: '600' },
   row: {
@@ -103,6 +103,6 @@ const styles = StyleSheet.create({
   },
   rowName: { fontSize: 15, fontWeight: '500', flex: 1 },
   rowCount: { fontSize: 13 },
-  emptyContainer: { padding: 32, alignItems: 'center' },
+  emptyContainer: { padding: spacing.xxl, alignItems: 'center' },
   emptyText: { fontSize: 15 },
 })

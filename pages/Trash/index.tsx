@@ -13,7 +13,7 @@ import { useFocusEffect } from '@react-navigation/native'
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons'
 import { useTheme } from '../../theme'
 import { useToast } from '../../context/ToastContext'
-import { radius, iconSize } from '../../tokens'
+import { radius, iconSize, spacing } from '../../tokens'
 import {
   getTrash,
   restorePhoto,
@@ -285,32 +285,32 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: '#c62828',
-    marginHorizontal: 12,
-    marginTop: 8,
-    marginBottom: 4,
+    marginHorizontal: spacing.sm,
+    marginTop: spacing.xs,
+    marginBottom: spacing.xxs,
     paddingVertical: 10,
     borderRadius: radius.sm,
     gap: 6,
   },
   emptyAllText: { color: '#fff', fontSize: 15, fontWeight: '600' },
   container: { flex: 1 },
-  list: { padding: 12 },
+  list: { padding: spacing.sm },
   emptyState: { flex: 1, justifyContent: 'center', alignItems: 'center' },
-  emptyText: { fontSize: 16, marginTop: 16 },
-  summary: { fontSize: 13, textAlign: 'center', marginBottom: 8 },
+  emptyText: { fontSize: 16, marginTop: spacing.md },
+  summary: { fontSize: 13, textAlign: 'center', marginBottom: spacing.xs },
   card: {
     flexDirection: 'row',
     alignItems: 'center',
     padding: 10,
     borderRadius: radius.sm,
-    marginBottom: 8,
+    marginBottom: spacing.xs,
   },
   thumb: { width: 52, height: 52, borderRadius: radius.xs },
   info: { flex: 1, marginLeft: 10 },
   filename: { fontSize: 14, fontWeight: '500' },
   date: { fontSize: 12, marginTop: 2 },
-  actions: { flexDirection: 'row', gap: 4 },
+  actions: { flexDirection: 'row', gap: spacing.xxs },
   actionBtn: { padding: 6 },
   fill: { flex: 1 },
-  footer: { marginVertical: 16 },
+  footer: { marginVertical: spacing.md },
 })

@@ -1,6 +1,7 @@
 import React, { Suspense } from 'react'
 import { ActivityIndicator, View, StyleSheet } from 'react-native'
 import type { CalendarProps } from 'react-native-calendars'
+import { spacing } from '../tokens'
 
 const CalendarComponent = React.lazy(() =>
   import('react-native-calendars').then(m => ({ default: m.Calendar })),
@@ -21,5 +22,5 @@ export default function LazyCalendar(props: CalendarProps) {
 }
 
 const styles = StyleSheet.create({
-  fallback: { paddingVertical: 40, alignItems: 'center' },
+  fallback: { paddingVertical: spacing.xxxl, alignItems: 'center' },
 })

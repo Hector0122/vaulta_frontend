@@ -99,7 +99,7 @@ export default function FABMenu({
         style={[styles.fab, { backgroundColor: colors.primary }]}
         onPress={onToggle}
       >
-        <Icon name={visible ? 'close' : 'camera-plus-outline'} size={iconSize.lg} color="#fff" />
+        <Icon name={visible ? 'close' : 'camera-plus-outline'} size={iconSize.lg} color={colors.onPrimary} />
       </TouchableOpacity>
     </>
   )

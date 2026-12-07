@@ -9,7 +9,7 @@ import {
 } from 'react-native'
 import Video from 'react-native-video'
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons'
-import { radius, iconSize } from '../tokens'
+import { radius, iconSize, spacing } from '../tokens'
 
 type Props = {
   uri: string
@@ -124,11 +124,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  errorText: { color: '#fff', fontSize: 16, marginTop: 12 },
-  loadingText: { color: '#fff', fontSize: 14, marginTop: 8 },
+  errorText: { color: '#fff', fontSize: 16, marginTop: spacing.sm },
+  loadingText: { color: '#fff', fontSize: 14, marginTop: spacing.xs },
   retryBtn: {
-    marginTop: 16,
-    paddingHorizontal: 24,
+    marginTop: spacing.md,
+    paddingHorizontal: spacing.xl,
     paddingVertical: 10,
     backgroundColor: '#333',
     borderRadius: radius.sm,
