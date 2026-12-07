@@ -17,7 +17,7 @@ import Icon from 'react-native-vector-icons/MaterialCommunityIcons'
 import { useTheme } from '../../theme'
 import { useToast } from '../../context/ToastContext'
 import { authenticatedGet, mergePeople, removeFaceFromPhoto } from '../../api/client'
-import { radius, iconSize } from '../../tokens'
+import { radius, iconSize, spacing } from '../../tokens'
 import type { StackNavProp } from '../../types/navigation'
 
 type Photo = { id: string; uri: string; date: string; mimeType: string }
@@ -131,7 +131,7 @@ export default function PersonView() {
           <TouchableOpacity
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
             onPress={clearSelection}
-            style={{ marginRight: 4 }}
+            style={{ marginRight: spacing.xxs }}
           >
             <Text style={{ color: colors.primary, fontSize: 15, fontWeight: '600' }}>
               Cancelar
@@ -141,7 +141,7 @@ export default function PersonView() {
           <TouchableOpacity
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
             onPress={() => setMergeModalVisible(true)}
-            style={{ marginRight: 4 }}
+            style={{ marginRight: spacing.xxs }}
           >
             <Icon name="call-merge" size={iconSize.md} color="#fff" />
           </TouchableOpacity>
@@ -231,7 +231,7 @@ export default function PersonView() {
                         { backgroundColor: colors.primary + 'cc' },
                       ]}
                     >
-                      <Icon name="check" size={iconSize.md} color="#fff" />
+                      <Icon name="check" size={iconSize.md} color={colors.onPrimary} />
                     </View>
                   )}
                   {photo.mimeType?.startsWith('video/') && (
@@ -271,8 +271,8 @@ export default function PersonView() {
             bottom: 0,
             left: 0,
             right: 0,
-            padding: 12,
-            paddingBottom: 24,
+            padding: spacing.sm,
+            paddingBottom: spacing.xl,
             backgroundColor: colors.surface,
             borderTopWidth: 1,
             borderTopColor: colors.border,
@@ -291,8 +291,8 @@ export default function PersonView() {
             style={{
               backgroundColor: colors.danger || '#e74c3c',
               borderRadius: radius.sm,
-              paddingHorizontal: 16,
-              paddingVertical: 8,
+              paddingHorizontal: spacing.md,
+              paddingVertical: spacing.xs,
             }}
           >
             <Text style={{ color: '#fff', fontSize: 14, fontWeight: '600' }}>
@@ -364,7 +364,7 @@ export default function PersonView() {
 const styles = StyleSheet.create({
   container: { flex: 1 },
   center: { justifyContent: 'center', alignItems: 'center' },
-  grid: { padding: 4, flexGrow: 1 },
+  grid: { padding: spacing.xxs, flexGrow: 1 },
   emptyGrid: { justifyContent: 'center', alignItems: 'center' },
   thumb: { flex: 1, borderRadius: 2, overflow: 'hidden' },
   videoBadge: {
@@ -399,17 +399,17 @@ const styles = StyleSheet.create({
   modalCard: {
     width: '80%',
     borderRadius: radius.md,
-    padding: 20,
+    padding: spacing.lg,
     maxWidth: 340,
   },
-  modalTitle: { fontSize: 17, fontWeight: '600', marginBottom: 8 },
-  modalHint: { fontSize: 13, marginBottom: 16, lineHeight: 18 },
+  modalTitle: { fontSize: 17, fontWeight: '600', marginBottom: spacing.xs },
+  modalHint: { fontSize: 13, marginBottom: spacing.md, lineHeight: 18 },
   modalInput: {
     borderWidth: 1,
     borderRadius: radius.sm,
-    padding: 12,
+    padding: spacing.sm,
     fontSize: 16,
-    marginBottom: 16,
+    marginBottom: spacing.md,
   },
   modalActions: {
     flexDirection: 'row',
@@ -418,7 +418,7 @@ const styles = StyleSheet.create({
   },
   modalBtn: {
     borderRadius: radius.sm,
-    paddingHorizontal: 20,
+    paddingHorizontal: spacing.lg,
     paddingVertical: 10,
   },
   modalBtnText: { fontSize: 15, fontWeight: '600' },

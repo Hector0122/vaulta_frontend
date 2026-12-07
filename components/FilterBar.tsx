@@ -3,7 +3,7 @@ import { View, Text, TouchableOpacity, TextInput } from 'react-native'
 import { StyleSheet } from 'react-native'
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons'
 import type { ThemeColors } from '../theme'
-import { radius, iconSize } from '../tokens'
+import { radius, iconSize, spacing } from '../tokens'
 
 type Props = {
   colors: ThemeColors
@@ -139,11 +139,11 @@ const styles = StyleSheet.create({
   searchRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginHorizontal: 12,
+    marginHorizontal: spacing.sm,
     marginVertical: 6,
     paddingHorizontal: 10,
     paddingVertical: 6,
-    gap: 8,
+    gap: spacing.xs,
     borderRadius: radius.sm,
   },
   searchInput: {
@@ -154,8 +154,8 @@ const styles = StyleSheet.create({
   barRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 12,
-    paddingVertical: 4,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xxs,
   },
   rangeField: {
     flex: 1,
@@ -168,6 +168,6 @@ const styles = StyleSheet.create({
     paddingVertical: 7,
   },
   rangeFieldText: { fontSize: 13, flex: 1 },
-  filterIcon: { marginHorizontal: 4 },
-  profileIcon: { marginLeft: 4 },
+  filterIcon: { marginHorizontal: spacing.xxs },
+  profileIcon: { marginLeft: spacing.xxs },
 })

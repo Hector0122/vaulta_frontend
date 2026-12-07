@@ -1,7 +1,7 @@
 import React, { Component, ErrorInfo, ReactNode } from 'react'
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native'
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons'
-import { radius, iconSize } from '../tokens'
+import { radius, iconSize, spacing } from '../tokens'
 
 type Props = { children: ReactNode }
 type State = { hasError: boolean; error: Error | null }
@@ -46,13 +46,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     backgroundColor: '#0f0f0f',
-    paddingHorizontal: 32,
+    paddingHorizontal: spacing.xxl,
   },
   title: {
     color: '#fff',
     fontSize: 22,
     fontWeight: '700',
-    marginTop: 20,
+    marginTop: spacing.lg,
   },
   subtitle: {
     color: '#999',
@@ -64,7 +64,7 @@ const styles = StyleSheet.create({
   button: {
     marginTop: 28,
     backgroundColor: '#4F46E5',
-    paddingHorizontal: 32,
+    paddingHorizontal: spacing.xxl,
     paddingVertical: 14,
     borderRadius: radius.sm,
   },

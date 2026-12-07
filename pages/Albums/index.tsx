@@ -14,7 +14,7 @@ import {
 import { useFocusEffect, useNavigation } from '@react-navigation/native'
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons'
 import { useTheme } from '../../theme'
-import { radius, iconSize } from '../../tokens'
+import { radius, iconSize, spacing } from '../../tokens'
 import { SkeletonAlbumList } from '../../components/Skeleton'
 import {
   authenticatedGet,
@@ -220,9 +220,9 @@ export default function AlbumsScreen() {
             disabled={creating}
           >
             {creating ? (
-              <ActivityIndicator size="small" color="#fff" />
+              <ActivityIndicator size="small" color={colors.onPrimary} />
             ) : (
-              <Text style={styles.createBtnText}>Crear</Text>
+              <Text style={[styles.createBtnText, { color: colors.onPrimary }]}>Crear</Text>
             )}
           </TouchableOpacity>
         </View>
@@ -238,7 +238,7 @@ export default function AlbumsScreen() {
             style={[styles.addBtn, { backgroundColor: colors.primary }]}
             onPress={() => setShowCreate(true)}
           >
-            <Text style={styles.addBtnText}>Crear primer álbum</Text>
+            <Text style={[styles.addBtnText, { color: colors.onPrimary }]}>Crear primer álbum</Text>
           </TouchableOpacity>
         </View>
       ) : (
@@ -266,7 +266,7 @@ export default function AlbumsScreen() {
           style={[styles.fab, { backgroundColor: colors.primary }]}
           onPress={() => setShowCreate(true)}
         >
-          <Icon name="plus" size={iconSize.lg} color="#fff" />
+          <Icon name="plus" size={iconSize.lg} color={colors.onPrimary} />
         </TouchableOpacity>
       )}
     </View>
@@ -277,10 +277,10 @@ const styles = StyleSheet.create({
   vaultCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginHorizontal: 16,
-    marginTop: 12,
-    marginBottom: 4,
-    padding: 16,
+    marginHorizontal: spacing.md,
+    marginTop: spacing.sm,
+    marginBottom: spacing.xxs,
+    padding: spacing.md,
     borderRadius: radius.sm,
     borderWidth: 1,
     gap: 10,
@@ -288,14 +288,14 @@ const styles = StyleSheet.create({
   vaultText: { fontSize: 16, fontWeight: '600', flex: 1 },
   container: { flex: 1 },
   centered: { flex: 1, justifyContent: 'center', alignItems: 'center' },
-  list: { padding: 16 },
+  list: { padding: spacing.md },
   card: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    padding: 16,
+    padding: spacing.md,
     borderRadius: radius.sm,
-    marginBottom: 12,
+    marginBottom: spacing.sm,
   },
   cardContent: { flexDirection: 'row', alignItems: 'center', flex: 1 },
   coverThumb: { width: 44, height: 44, borderRadius: radius.sm },
@@ -306,12 +306,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  cardText: { marginLeft: 12, flex: 1 },
+  cardText: { marginLeft: spacing.sm, flex: 1 },
   cardTitle: { fontSize: 16, fontWeight: '600' },
   cardSubtitle: { fontSize: 13, marginTop: 2 },
   createRow: {
     flexDirection: 'row',
-    padding: 16,
+    padding: spacing.md,
     borderBottomWidth: 1,
     alignItems: 'center',
   },
@@ -319,24 +319,24 @@ const styles = StyleSheet.create({
     flex: 1,
     borderWidth: 1,
     borderRadius: radius.sm,
-    padding: 12,
+    padding: spacing.sm,
     fontSize: 16,
-    marginRight: 8,
+    marginRight: spacing.xs,
   },
   createBtn: {
     borderRadius: radius.sm,
-    paddingHorizontal: 20,
-    paddingVertical: 12,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.sm,
   },
-  createBtnText: { color: '#fff', fontWeight: '600' },
-  emptyText: { fontSize: 16, marginTop: 12 },
+  createBtnText: { fontWeight: '600' },
+  emptyText: { fontSize: 16, marginTop: spacing.sm },
   addBtn: {
-    marginTop: 16,
+    marginTop: spacing.md,
     borderRadius: radius.sm,
-    paddingHorizontal: 24,
-    paddingVertical: 12,
+    paddingHorizontal: spacing.xl,
+    paddingVertical: spacing.sm,
   },
-  addBtnText: { color: '#fff', fontWeight: '600' },
+  addBtnText: { fontWeight: '600' },
   fab: {
     position: 'absolute',
     right: 20,

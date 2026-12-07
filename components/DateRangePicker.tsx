@@ -3,7 +3,7 @@ import { View, Text, TouchableOpacity, Modal, ScrollView } from 'react-native'
 import { StyleSheet } from 'react-native'
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons'
 import type { ThemeColors } from '../theme'
-import { radius, iconSize } from '../tokens'
+import { radius, iconSize, spacing } from '../tokens'
 
 type Props = {
   visible: boolean
@@ -93,26 +93,26 @@ const styles = StyleSheet.create({
   modalContent: {
     borderTopLeftRadius: 16,
     borderTopRightRadius: 16,
-    padding: 16,
-    paddingBottom: 32,
+    padding: spacing.md,
+    paddingBottom: spacing.xxl,
     maxHeight: '70%',
   },
   modalHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 12,
+    marginBottom: spacing.sm,
   },
   modalTitle: { fontSize: 17, fontWeight: '600' },
-  yearList: { paddingBottom: 16 },
+  yearList: { paddingBottom: spacing.md },
   yearRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingVertical: 14,
-    paddingHorizontal: 12,
+    paddingHorizontal: spacing.sm,
     borderRadius: radius.sm,
-    marginBottom: 4,
+    marginBottom: spacing.xxs,
   },
   yearText: { fontSize: 16 },
 })

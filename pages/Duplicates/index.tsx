@@ -12,7 +12,7 @@ import Icon from 'react-native-vector-icons/MaterialCommunityIcons'
 import { NitroImage } from 'react-native-nitro-image'
 import { useNavigation } from '@react-navigation/native'
 import { useTheme } from '../../theme'
-import { radius, iconSize } from '../../tokens'
+import { radius, iconSize, spacing } from '../../tokens'
 import {
   authenticatedGet,
   deletePhoto,
@@ -253,17 +253,17 @@ export default function DuplicatesScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1 },
   center: { flex: 1, justifyContent: 'center', alignItems: 'center' },
-  emptyText: { fontSize: 16, marginTop: 16 },
-  list: { padding: 12, gap: 12, paddingBottom: 80 },
+  emptyText: { fontSize: 16, marginTop: spacing.md },
+  list: { padding: spacing.sm, gap: spacing.sm, paddingBottom: 80 },
   group: {
     borderRadius: radius.md,
-    padding: 12,
+    padding: spacing.sm,
   },
   groupHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    marginBottom: 8,
+    marginBottom: spacing.xs,
   },
   groupCount: { fontSize: 13, fontWeight: '500' },
   groupRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
@@ -292,13 +292,13 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     paddingVertical: 14,
-    paddingHorizontal: 20,
+    paddingHorizontal: spacing.lg,
     alignItems: 'center',
   },
   deleteBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: spacing.xs,
   },
   deleteText: { color: '#fff', fontSize: 16, fontWeight: '600' },
   thumbSelected: { borderWidth: 2 },

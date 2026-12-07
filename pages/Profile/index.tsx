@@ -16,7 +16,7 @@ import { useNavigation } from '@react-navigation/native'
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack'
 import { useAuth } from '../../context/AuthContext'
 import { useTheme } from '../../theme'
-import { fontFamily, radius, iconSize } from '../../tokens'
+import { fontFamily, radius, iconSize, spacing } from '../../tokens'
 import { useThemeMode } from '../../context/ThemeContext'
 import '../../utils/calendarLocales'
 import LazyCalendar from '../../components/LazyCalendar'
@@ -274,7 +274,7 @@ export default function ProfileScreen() {
           </View>
         )}
         {stats && (stats.faceCount > 0 || stats.peopleCount > 0) && (
-          <View style={[styles.statsCard, { backgroundColor: colors.cardBg, marginTop: 8 }]}>
+          <View style={[styles.statsCard, { backgroundColor: colors.cardBg, marginTop: spacing.xs }]}>
             <View style={styles.statItem}>
               <Icon name="face-recognition" size={iconSize.md} color={colors.accent} />
               <Text style={[styles.statNumber, { color: colors.text }]}>
@@ -367,8 +367,8 @@ export default function ProfileScreen() {
                   ]}
                   onPress={() => handleSyncNow()}
                 >
-                  <Icon name="sync" size={iconSize.sm} color="#fff" />
-                  <Text style={styles.actionBtnText}>Sync ahora</Text>
+                  <Icon name="sync" size={iconSize.sm} color={colors.onPrimary} />
+                  <Text style={[styles.actionBtnText, { color: colors.onPrimary }]}>Sync ahora</Text>
                 </TouchableOpacity>
                 <TouchableOpacity
                   style={[
@@ -517,6 +517,7 @@ export default function ProfileScreen() {
                           selected: true,
                           startingDay: true,
                           color: colors.primary,
+                          textColor: colors.onPrimary,
                         },
                       }
                     : {}),
@@ -526,6 +527,7 @@ export default function ProfileScreen() {
                           selected: true,
                           endingDay: true,
                           color: colors.primary,
+                          textColor: colors.onPrimary,
                         },
                       }
                     : {}),
@@ -560,6 +562,7 @@ export default function ProfileScreen() {
                 theme={{
                   todayTextColor: colors.primary,
                   selectedDayBackgroundColor: colors.primary,
+                  selectedDayTextColor: colors.onPrimary,
                   arrowColor: colors.primary,
                   calendarBackground: colors.background,
                   dayTextColor: colors.text,
@@ -613,7 +616,7 @@ export default function ProfileScreen() {
                     setSelectingEnd(false)
                   }}
                 >
-                  <Text style={[styles.modalBtnText, styles.whiteText]}>
+                  <Text style={[styles.modalBtnText, { color: colors.onPrimary }]}>
                     Exportar
                   </Text>
                 </TouchableOpacity>
@@ -708,9 +711,9 @@ export default function ProfileScreen() {
           disabled={saving}
         >
           {saving ? (
-            <ActivityIndicator color="#fff" />
+            <ActivityIndicator color={colors.onPrimary} />
           ) : (
-            <Text style={styles.buttonText}>Guardar cambios</Text>
+            <Text style={[styles.buttonText, { color: colors.onPrimary }]}>Guardar cambios</Text>
           )}
         </TouchableOpacity>
 
@@ -783,48 +786,48 @@ export default function ProfileScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  content: { padding: 20 },
-  label: { fontSize: 14, fontWeight: '600', marginTop: 16, marginBottom: 6 },
+  content: { padding: spacing.lg },
+  label: { fontSize: 14, fontWeight: '600', marginTop: spacing.md, marginBottom: 6 },
   input: {
     borderWidth: 1,
     borderRadius: radius.sm,
-    paddingHorizontal: 12,
+    paddingHorizontal: spacing.sm,
     paddingVertical: 10,
     fontSize: 16,
   },
-  divider: { height: 1, marginVertical: 16 },
+  divider: { height: 1, marginVertical: spacing.md },
   button: {
     borderRadius: radius.sm,
     paddingVertical: 14,
     alignItems: 'center',
-    marginTop: 24,
+    marginTop: spacing.xl,
   },
-  buttonText: { color: '#fff', fontSize: 16, fontWeight: '600' },
-  logout: { marginTop: 20, alignItems: 'center' },
+  buttonText: { fontSize: 16, fontWeight: '600' },
+  logout: { marginTop: spacing.lg, alignItems: 'center' },
   logoutText: { fontSize: 16 },
   themeRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingVertical: 14,
-    paddingHorizontal: 4,
+    paddingHorizontal: spacing.xxs,
   },
   themeRowLeft: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  themeRowRight: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  themeRowRight: { flexDirection: 'row', alignItems: 'center', gap: spacing.xxs },
   themeLabel: { fontSize: 16 },
   themeValue: { fontSize: 14 },
   statsCard: {
     flexDirection: 'row',
     borderRadius: radius.md,
-    padding: 16,
-    marginBottom: 8,
+    padding: spacing.md,
+    marginBottom: spacing.xs,
     alignItems: 'center',
   },
   statItem: { flex: 1, alignItems: 'center' },
   statDivider: { width: 1, height: 40 },
-  statNumber: { fontFamily: fontFamily.mono, fontSize: 22, marginTop: 4 },
+  statNumber: { fontFamily: fontFamily.mono, fontSize: 22, marginTop: spacing.xxs },
   statLabel: { fontSize: 12, marginTop: 2 },
-  analysisRow: { flexDirection: 'row', marginTop: 8 },
+  analysisRow: { flexDirection: 'row', marginTop: spacing.xs },
   actionBtn: {
     flex: 1,
     flexDirection: 'row',
@@ -843,37 +846,36 @@ const styles = StyleSheet.create({
   modalContent: {
     borderTopLeftRadius: 16,
     borderTopRightRadius: 16,
-    padding: 20,
-    paddingBottom: 40,
+    padding: spacing.lg,
+    paddingBottom: spacing.xxxl,
   },
   modalHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 8,
+    marginBottom: spacing.xs,
   },
   modalTitle: { fontSize: 17, fontWeight: '600' },
-  dateRangeInfo: { fontSize: 13, marginBottom: 8, textAlign: 'center' },
+  dateRangeInfo: { fontSize: 13, marginBottom: spacing.xs, textAlign: 'center' },
   modalActions: {
     flexDirection: 'row',
-    gap: 12,
-    marginTop: 16,
+    gap: spacing.sm,
+    marginTop: spacing.md,
   },
   modalBtn: {
     flex: 1,
-    paddingVertical: 12,
+    paddingVertical: spacing.sm,
     borderRadius: radius.sm,
     alignItems: 'center',
   },
   modalBtnText: { fontSize: 15, fontWeight: '600' },
   flex1: { flex: 1 },
-  syncBtnRow: { flexDirection: 'row', gap: 8, marginTop: 8 },
-  analysisRowGap: { gap: 8 },
-  analysisRowGapTop: { gap: 8, marginTop: 8 },
-  whiteText: { color: '#fff' },
+  syncBtnRow: { flexDirection: 'row', gap: spacing.xs, marginTop: spacing.xs },
+  analysisRowGap: { gap: spacing.xs },
+  analysisRowGapTop: { gap: spacing.xs, marginTop: spacing.xs },
   border1: { borderWidth: 1 },
   statNumberLarge: { fontSize: 18 },
-  statsCardTop: { marginTop: 12, alignItems: 'center' },
+  statsCardTop: { marginTop: spacing.sm, alignItems: 'center' },
   syncLabel: { fontWeight: '600', fontSize: 15 },
   syncSubLabel: { fontSize: 12, marginTop: 2 },
   cancelBtn: { backgroundColor: '#ef4444' },

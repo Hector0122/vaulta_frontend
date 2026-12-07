@@ -9,7 +9,7 @@ import {
 import { StyleSheet } from 'react-native'
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons'
 import type { ThemeColors } from '../theme'
-import { radius, iconSize } from '../tokens'
+import { radius, iconSize, spacing } from '../tokens'
 
 type Recuerdo = {
   year: number
@@ -76,7 +76,7 @@ const RecuerdoCard = React.memo(function RecuerdoCard({
               { backgroundColor: colors.primary + 'E6' },
             ]}
           >
-            <Text style={styles.badgeText}>{r.count}</Text>
+            <Text style={[styles.badgeText, { color: colors.onPrimary }]}>{r.count}</Text>
           </View>
         )}
       </View>
@@ -122,12 +122,12 @@ export default React.memo(function RecuerdosSection({
 })
 
 const styles = StyleSheet.create({
-  container: { paddingVertical: 12, paddingLeft: 12 },
+  container: { paddingVertical: spacing.sm, paddingLeft: spacing.sm },
   placeholder: { height: 190 },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: spacing.xs,
     marginBottom: 10,
   },
   iconCircle: {
@@ -166,9 +166,9 @@ const styles = StyleSheet.create({
     borderRadius: 11,
     justifyContent: 'center',
     alignItems: 'center',
-    paddingHorizontal: 4,
+    paddingHorizontal: spacing.xxs,
   },
-  badgeText: { color: '#fff', fontSize: 11, fontWeight: '700' },
+  badgeText: { fontSize: 11, fontWeight: '700' },
   yearLabel: { fontSize: 14, fontWeight: '700', marginTop: 6 },
   agoLabel: { fontSize: 11, marginTop: 1, textAlign: 'center' },
 })

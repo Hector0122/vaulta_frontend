@@ -18,7 +18,7 @@ import { useToast } from '../../context/ToastContext'
 import { useNetwork } from '../../context/NetworkContext'
 import { addToQueue, processQueue } from '../../services/UploadQueue'
 import type { StackNavProp, UploadRouteProp } from '../../types/navigation'
-import { radius, iconSize } from '../../tokens'
+import { radius, iconSize, spacing } from '../../tokens'
 
 const MAX_FILE_SIZE = 500 * 1024 * 1024
 
@@ -252,8 +252,8 @@ export default function UploadScreen() {
               style={[styles.uploadBtn, { backgroundColor: colors.primary }]}
               onPress={uploadBatch}
             >
-              <Icon name="cloud-upload-outline" size={iconSize.md} color="#fff" />
-              <Text style={styles.uploadBtnText}>
+              <Icon name="cloud-upload-outline" size={iconSize.md} color={colors.onPrimary} />
+              <Text style={[styles.uploadBtnText, { color: colors.onPrimary }]}>
                 {isConnected ? 'Subir todo' : 'Subir después (sin WiFi)'}
               </Text>
             </TouchableOpacity>
@@ -315,13 +315,13 @@ export default function UploadScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1 },
   emptyState: { flex: 1, justifyContent: 'center', alignItems: 'center' },
-  emptyText: { fontSize: 16, marginTop: 16 },
-  gridContainer: { padding: 16, paddingTop: 100, paddingBottom: 100 },
+  emptyText: { fontSize: 16, marginTop: spacing.md },
+  gridContainer: { padding: spacing.md, paddingTop: 100, paddingBottom: 100 },
   cameraPreviewWrap: {
     flex: 1,
     paddingTop: 100,
-    paddingBottom: 12,
-    paddingHorizontal: 16,
+    paddingBottom: spacing.sm,
+    paddingHorizontal: spacing.md,
   },
   cameraPreview: {
     flex: 1,
@@ -329,7 +329,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
   },
   grid: {},
-  gridRow: { flexDirection: 'row', marginBottom: 4 },
+  gridRow: { flexDirection: 'row', marginBottom: spacing.xxs },
   thumb: { width: '100%', height: '100%', borderRadius: radius.xs },
   removeBtn: {
     position: 'absolute',
@@ -351,8 +351,8 @@ const styles = StyleSheet.create({
     borderColor: '#999',
   },
   bottomBar: {
-    paddingVertical: 12,
-    paddingHorizontal: 20,
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.lg,
     borderTopLeftRadius: 16,
     borderTopRightRadius: 16,
     elevation: 8,
@@ -365,7 +365,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-around',
     alignItems: 'center',
-    paddingVertical: 4,
+    paddingVertical: spacing.xxs,
   },
   pickerIconBtn: { alignItems: 'center', gap: 6 },
   pickerCircle: {
@@ -379,7 +379,7 @@ const styles = StyleSheet.create({
   actionRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    gap: spacing.sm,
   },
   countText: { fontSize: 14, fontWeight: '500' },
   uploadBtn: {
@@ -389,7 +389,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingVertical: 14,
     borderRadius: radius.md,
-    gap: 8,
+    gap: spacing.xs,
   },
-  uploadBtnText: { color: '#fff', fontSize: 16, fontWeight: '600' },
+  uploadBtnText: { fontSize: 16, fontWeight: '600' },
 })

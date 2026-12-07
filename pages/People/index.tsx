@@ -18,7 +18,7 @@ import { useNavigation, useFocusEffect } from '@react-navigation/native'
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons'
 import { useTheme } from '../../theme'
 import { useToast } from '../../context/ToastContext'
-import { radius, iconSize } from '../../tokens'
+import { radius, iconSize, spacing } from '../../tokens'
 import {
   addTag,
   getPeople,
@@ -278,7 +278,7 @@ export default function PeopleScreen() {
                               <Text
                                 style={[
                                   styles.suggestionChipText,
-                                  { color: '#fff' },
+                                  { color: colors.onPrimary },
                                 ]}
                                 numberOfLines={1}
                               >
@@ -333,7 +333,7 @@ export default function PeopleScreen() {
                                   styles.suggestionChipText,
                                   {
                                     color: colors.textSecondary,
-                                    marginLeft: 4,
+                                    marginLeft: spacing.xxs,
                                   },
                                 ]}
                               >
@@ -461,7 +461,7 @@ export default function PeopleScreen() {
                       setNamingTags(prev => prev.filter(x => x !== t))
                     }
                   >
-                    <Text style={styles.tagChipText}>{t} ✕</Text>
+                    <Text style={[styles.tagChipText, { color: colors.onPrimary }]}>{t} ✕</Text>
                   </TouchableOpacity>
                 ))}
               </View>
@@ -502,7 +502,7 @@ export default function PeopleScreen() {
                   }
                 }}
               >
-                <Icon name="plus" size={iconSize.md} color="#fff" />
+                <Icon name="plus" size={iconSize.md} color={colors.onPrimary} />
               </TouchableOpacity>
             </View>
 
@@ -541,7 +541,7 @@ export default function PeopleScreen() {
                         style={[
                           styles.personChipText,
                           namingTags.includes(s.personName)
-                            ? { color: '#fff' }
+                            ? { color: colors.onPrimary }
                             : { color: colors.text },
                         ]}
                       >
@@ -587,7 +587,7 @@ export default function PeopleScreen() {
                         style={[
                           styles.personChipText,
                           namingTags.includes(p.name)
-                            ? { color: '#fff' }
+                            ? { color: colors.onPrimary }
                             : { color: colors.text },
                         ]}
                       >
@@ -611,7 +611,7 @@ export default function PeopleScreen() {
                 style={[styles.modalBtn, { backgroundColor: colors.primary }]}
                 onPress={handleSaveName}
               >
-                <Text style={[styles.modalBtnText, { color: '#fff' }]}>
+                <Text style={[styles.modalBtnText, { color: colors.onPrimary }]}>
                   Guardar
                 </Text>
               </TouchableOpacity>
@@ -769,7 +769,7 @@ export default function PeopleScreen() {
                         {
                           color:
                             selectedFaces.size > 0
-                              ? '#fff'
+                              ? colors.onPrimary
                               : colors.textTertiary,
                         },
                       ]}
@@ -800,15 +800,15 @@ export default function PeopleScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1 },
   center: { justifyContent: 'center', alignItems: 'center' },
-  list: { padding: 16, paddingBottom: 40, flexGrow: 1 },
-  section: { marginBottom: 16 },
+  list: { padding: spacing.md, paddingBottom: spacing.xxxl, flexGrow: 1 },
+  section: { marginBottom: spacing.md },
   sectionTitle: {
     fontSize: 16,
     fontWeight: '600',
-    marginBottom: 12,
-    marginTop: 4,
+    marginBottom: spacing.sm,
+    marginTop: spacing.xxs,
   },
-  unconfirmedRow: { paddingRight: 16 },
+  unconfirmedRow: { paddingRight: spacing.md },
   unconfirmedCard: {
     width: 120,
     borderRadius: radius.md,
@@ -838,7 +838,7 @@ const styles = StyleSheet.create({
   },
   unconfirmedActions: {
     flexDirection: 'row',
-    gap: 8,
+    gap: spacing.xs,
     marginTop: 6,
   },
   actionBtn: {
@@ -853,7 +853,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     padding: 14,
     borderRadius: radius.md,
-    marginBottom: 12,
+    marginBottom: spacing.sm,
     ...Platform.select({
       ios: {
         shadowColor: '#000',
@@ -876,12 +876,12 @@ const styles = StyleSheet.create({
   cardName: { fontSize: 17, fontWeight: '600' },
   cardCount: { fontSize: 13, marginTop: 2 },
   empty: { alignItems: 'center', paddingTop: 60 },
-  emptyText: { fontSize: 16, fontWeight: '600', marginTop: 12 },
+  emptyText: { fontSize: 16, fontWeight: '600', marginTop: spacing.sm },
   emptyHint: {
     fontSize: 13,
     marginTop: 6,
     textAlign: 'center',
-    paddingHorizontal: 40,
+    paddingHorizontal: spacing.xxxl,
   },
   modalOverlay: {
     flex: 1,
@@ -892,18 +892,18 @@ const styles = StyleSheet.create({
   modalCard: {
     width: '80%',
     borderRadius: radius.md,
-    padding: 20,
+    padding: spacing.lg,
     maxWidth: 340,
   },
-  modalTitle: { fontSize: 17, fontWeight: '600', marginBottom: 16 },
-  tagRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 12 },
+  modalTitle: { fontSize: 17, fontWeight: '600', marginBottom: spacing.md },
+  tagRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: spacing.sm },
   tagChip: {
     borderRadius: radius.md,
-    paddingHorizontal: 12,
+    paddingHorizontal: spacing.sm,
     paddingVertical: 6,
   },
-  tagChipText: { color: '#fff', fontSize: 13, fontWeight: '600' },
-  namingInputRow: { flexDirection: 'row', gap: 8, marginBottom: 12 },
+  tagChipText: { fontSize: 13, fontWeight: '600' },
+  namingInputRow: { flexDirection: 'row', gap: spacing.xs, marginBottom: spacing.sm },
   addTagBtn: {
     width: 42,
     height: 42,
@@ -914,17 +914,17 @@ const styles = StyleSheet.create({
   modalInput: {
     borderWidth: 1,
     borderRadius: radius.sm,
-    padding: 12,
+    padding: spacing.sm,
     fontSize: 16,
   },
-  existingPeopleRow: { marginBottom: 16 },
-  existingPeopleLabel: { fontSize: 13, fontWeight: '600', marginBottom: 8 },
+  existingPeopleRow: { marginBottom: spacing.md },
+  existingPeopleLabel: { fontSize: 13, fontWeight: '600', marginBottom: spacing.xs },
   chipScroll: { flexDirection: 'row' },
   personChip: {
     borderRadius: radius.md,
     paddingHorizontal: 14,
     paddingVertical: 7,
-    marginRight: 8,
+    marginRight: spacing.xs,
   },
   personChipText: { fontSize: 13, fontWeight: '500' },
   modalActions: {
@@ -935,24 +935,24 @@ const styles = StyleSheet.create({
   },
   modalBtn: {
     borderRadius: radius.sm,
-    paddingHorizontal: 20,
+    paddingHorizontal: spacing.lg,
     paddingVertical: 10,
   },
   modalBtnText: { fontSize: 15, fontWeight: '600' },
   scanHint: {
     fontSize: 13,
     textAlign: 'center',
-    marginBottom: 16,
-    paddingHorizontal: 8,
+    marginBottom: spacing.md,
+    paddingHorizontal: spacing.xs,
   },
   resultsCard: {
     width: '90%',
     maxHeight: '80%',
     borderRadius: radius.md,
-    padding: 16,
+    padding: spacing.md,
     maxWidth: 400,
   },
-  resultsGrid: { paddingBottom: 12 },
+  resultsGrid: { paddingBottom: spacing.sm },
   resultThumb: {
     flex: 1,
     borderRadius: radius.xs,
@@ -961,7 +961,7 @@ const styles = StyleSheet.create({
   resultsToolbar: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginBottom: 8,
+    marginBottom: spacing.xs,
   },
   toolbarLink: { fontSize: 13, fontWeight: '600' },
   resultCheckOverlay: {
@@ -982,7 +982,7 @@ const styles = StyleSheet.create({
     right: 2,
     backgroundColor: 'rgba(0,0,0,0.65)',
     borderRadius: 4,
-    paddingHorizontal: 4,
+    paddingHorizontal: spacing.xxs,
     paddingVertical: 1,
   },
   resultDistanceText: { color: '#fff', fontSize: 10, fontWeight: '700' },

@@ -11,7 +11,7 @@ import Animated, {
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTheme } from '../theme'
-import { motion, radius, iconSize } from '../tokens'
+import { motion, radius, iconSize, spacing } from '../tokens'
 
 type ToastType = 'success' | 'error' | 'info'
 
@@ -120,7 +120,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    paddingVertical: 12,
+    paddingVertical: spacing.sm,
     paddingHorizontal: 18,
     borderRadius: radius.md,
     elevation: 8,
