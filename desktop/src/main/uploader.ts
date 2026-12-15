@@ -2,6 +2,7 @@
 // laptop → cloud). What was already in the folder when it was chosen is the baseline and is never
 // uploaded: only files that appear afterwards are. Deleting a file here deletes nothing in the cloud.
 import { watch, type FSWatcher } from 'fs'
+import type { Stats } from 'fs'
 import { readdir, readFile, rename, stat, writeFile } from 'fs/promises'
 import { basename, extname, join } from 'path'
 import type { UploadStatus } from '../shared/types'
@@ -32,19 +33,24 @@ interface Index {
 
 interface MediaFile {
   path: string
+  size: number
   sig: string
   mtimeMs: number
 }
+
+export const isMedia = (name: string): boolean => extname(name).toLowerCase() in MIME
+/** What tells one version of a file from another without reading it. */
+export const fileSig = (s: Stats): string => `${s.size}:${Math.floor(s.mtimeMs)}`
 
 /** Every photo/video under dir, skipping hidden files and folders (.thumbnails, .Trash-1000…). */
 export async function listMedia(dir: string): Promise<MediaFile[]> {
   const out: MediaFile[] = []
   for (const entry of await readdir(dir, { withFileTypes: true, recursive: true })) {
     const path = join(entry.parentPath, entry.name)
-    if (!entry.isFile() || !MIME[extname(entry.name).toLowerCase()]) continue
+    if (!entry.isFile() || !isMedia(entry.name)) continue
     if (path.slice(dir.length).split(/[\\/]/).some((part) => part.startsWith('.'))) continue
     const s = await stat(path).catch(() => null) // gone between readdir and stat
-    if (s) out.push({ path, sig: `${s.size}:${Math.floor(s.mtimeMs)}`, mtimeMs: s.mtimeMs })
+    if (s) out.push({ path, size: s.size, sig: fileSig(s), mtimeMs: s.mtimeMs })
   }
   return out
 }
@@ -58,6 +64,7 @@ export class FolderUploader {
   private timer: NodeJS.Timeout | null = null
   /** Files the server refused (4xx). Not saved: they get another try the next time the app opens. */
   private rejected = new Set<string>()
+  private saving: Promise<void> = Promise.resolve()
 
   constructor(
     private readonly indexPath: string,
@@ -75,10 +82,24 @@ export class FolderUploader {
     this.onStatus(this.state)
   }
 
-  private async save(): Promise<void> {
-    const tmp = `${this.indexPath}.${process.pid}.tmp`
-    await writeFile(tmp, JSON.stringify(this.index))
-    await rename(tmp, this.indexPath)
+  /** One write at a time: an upload pass and a download can both want to save. */
+  private save(): Promise<void> {
+    const write = this.saving
+      .catch(() => {})
+      .then(async () => {
+        const tmp = `${this.indexPath}.${process.pid}.tmp`
+        await writeFile(tmp, JSON.stringify(this.index))
+        await rename(tmp, this.indexPath)
+      })
+    this.saving = write
+    return write
+  }
+
+  /** A file the app itself is about to put in the folder (a download from the cloud): it must never go back up. */
+  async markHandled(path: string, sig: string): Promise<void> {
+    if (!this.index) return
+    this.index.files[path] = sig
+    await this.save()
   }
 
   /** Reads the saved folder. A missing or broken index means "no folder": nothing uploads until one is chosen again. */

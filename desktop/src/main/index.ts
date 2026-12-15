@@ -4,6 +4,7 @@ import { tmpdir } from 'os'
 import { join } from 'path'
 import type { ScanCommand, ScanProgress } from '../shared/types'
 import { Session } from './session'
+import { FolderDownloader, type CloudFile } from './downloader'
 import { FolderUploader } from './uploader'
 import { checkForUpdate, installMode, installUpdate, type DesktopUpdate } from './updater'
 import iconPath from '../../build/icon.png?asset'
@@ -21,6 +22,7 @@ async function main(): Promise<void> {
   ipcMain.handle('session:login', async (_e, email: string, password: string) => {
     const user = await session.login(email, password)
     void uploader.sync() // files that were waiting for a session
+    void downloader.check()
     return user
   })
   ipcMain.handle('session:logout', () => session.logout())
@@ -84,12 +86,48 @@ async function main(): Promise<void> {
   ipcMain.handle('upload:status', () => uploader.status())
   ipcMain.handle('upload:choose-folder', async () => {
     const picked = await dialog.showOpenDialog(win, { title: 'Carpeta de Vaulta', properties: ['openDirectory', 'createDirectory'] })
-    return picked.canceled ? uploader.status() : uploader.setFolder(picked.filePaths[0])
+    if (picked.canceled) return uploader.status()
+    const status = await uploader.setFolder(picked.filePaths[0])
+    void downloader.check()
+    return status
   })
-  ipcMain.handle('upload:stop', () => uploader.setFolder(null))
+  ipcMain.handle('upload:stop', async () => {
+    const status = await uploader.setFolder(null)
+    void downloader.check()
+    return status
+  })
   await uploader.load()
+
+  // The other way: what is in the cloud and not in the folder comes down when the user asks for it.
+  const downloader = new FolderDownloader(
+    {
+      folder: () => uploader.status().folder,
+      list: (cursor) =>
+        session.request<{ photos: CloudFile[]; nextToken: string | null }>(
+          'GET',
+          `/photos/backup-list${cursor ? `?pageToken=${encodeURIComponent(cursor)}` : ''}`
+        ),
+      url: async (id) => {
+        const { url } = await session.request<{ url: string }>('GET', `/photos/${encodeURIComponent(id)}`)
+        if (!url.startsWith('https://') && !url.startsWith(`${API_URL}/`)) throw new Error('Enlace de foto inválido')
+        return url
+      },
+      fetch,
+      markHandled: (path, sig) => uploader.markHandled(path, sig)
+    },
+    (s) => {
+      if (!win.isDestroyed()) win.webContents.send('download:status', s)
+    }
+  )
+  ipcMain.handle('download:status', () => downloader.status())
+  ipcMain.on('download:check', () => void downloader.check())
+  ipcMain.on('download:start', () => void downloader.download())
+  void downloader.check()
   // The folder watcher can miss changes (network or unplugged disks): look again every 10 minutes.
-  setInterval(() => void uploader.sync(), 10 * 60_000)
+  setInterval(() => {
+    void uploader.sync()
+    void downloader.check()
+  }, 10 * 60_000)
 
   // Face scan: a hidden window does the TensorFlow work on the GPU; main only relays messages
   // between the two windows and downloads the photos (a renderer cannot read R2 pixels: no CORS).

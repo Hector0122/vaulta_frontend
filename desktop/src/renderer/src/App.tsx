@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
-import type { UpdateOffer, UploadStatus, User } from '../../shared/types'
+import type { DownloadStatus, UpdateOffer, UploadStatus, User } from '../../shared/types'
 import { errorText, onSessionExpired } from './api'
 import Faces from './Faces'
 import Login from './Login'
+import Photos from './Photos'
 
 function UpdateBanner(): React.JSX.Element | null {
   const [update, setUpdate] = useState<UpdateOffer | null>(null)
@@ -45,6 +46,44 @@ function UpdateBanner(): React.JSX.Element | null {
   )
 }
 
+/** Under the folder: how many cloud files it is missing, and the button that brings them. */
+function CloudToFolder(): React.JSX.Element | null {
+  const [d, setD] = useState<DownloadStatus | null>(null)
+
+  useEffect(() => {
+    window.api.downloadStatus().then(setD)
+    return window.api.onDownloadStatus(setD)
+  }, [])
+
+  if (!d || d.state === 'off') return null
+  const files = (n: number): string => `${n} ${n === 1 ? 'archivo' : 'archivos'}`
+  return (
+    <div className="mt-2 border-t border-white/5 pt-2">
+      <p role="status" className={d.state === 'error' ? 'text-red-400' : undefined}>
+        {d.state === 'checking'
+          ? 'Comparando con la nube…'
+          : d.state === 'downloading'
+            ? `Bajando de la nube… faltan ${d.missing}`
+            : d.state === 'error'
+              ? d.error
+              : d.missing > 0
+                ? `De ${files(d.cloud)} en la nube, ${d.cloud - d.missing} ya ${d.cloud - d.missing === 1 ? 'está' : 'están'} aquí y ${d.missing === 1 ? 'falta' : 'faltan'} ${d.missing}.`
+                : `Tiene todo lo de la nube (${files(d.cloud)})${d.downloaded > 0 ? ` · ${files(d.downloaded)} ${d.downloaded === 1 ? 'bajado' : 'bajados'}` : ''}.`}
+      </p>
+      {d.state === 'idle' && d.missing > 0 && (
+        <button className="btn mt-2 w-full" onClick={() => window.api.startDownload()}>
+          Bajar a la carpeta
+        </button>
+      )}
+      {d.state === 'error' && (
+        <button className="mt-1 hover:text-white" onClick={() => window.api.checkDownload()}>
+          Reintentar
+        </button>
+      )}
+    </div>
+  )
+}
+
 /** "Carpeta de Vaulta" in the sidebar: pick a folder and what you put there uploads by itself. */
 function FolderSync(): React.JSX.Element | null {
   const [s, setS] = useState<UploadStatus | null>(null)
@@ -80,6 +119,7 @@ function FolderSync(): React.JSX.Element | null {
               Quitar
             </button>
           </div>
+          <CloudToFolder />
         </>
       ) : (
         <>
@@ -106,6 +146,7 @@ export default function App(): React.JSX.Element | null {
 
 function Screen(): React.JSX.Element | null {
   const [user, setUser] = useState<User | null | undefined>(undefined)
+  const [section, setSection] = useState<'photos' | 'faces'>('photos')
 
   useEffect(() => {
     window.api.getUser().then(setUser)
@@ -119,7 +160,10 @@ function Screen(): React.JSX.Element | null {
     <div className="flex h-full">
       <aside className="flex w-56 shrink-0 flex-col gap-1 border-r border-white/5 p-3">
         <h1 className="gradient-text px-3 py-4 font-display text-2xl">Vaulta</h1>
-        <button className="nav-item" aria-current="page">
+        <button className="nav-item" aria-current={section === 'photos' ? 'page' : undefined} onClick={() => setSection('photos')}>
+          Fotos
+        </button>
+        <button className="nav-item" aria-current={section === 'faces' ? 'page' : undefined} onClick={() => setSection('faces')}>
           Caras
         </button>
         <div className="mt-auto" />
@@ -134,8 +178,14 @@ function Screen(): React.JSX.Element | null {
           </button>
         </div>
       </aside>
-      <main className="min-w-0 flex-1 overflow-y-auto">
-        <Faces />
+      {/* Both stay mounted: the face scan starts with Caras and must run while Fotos is on screen. */}
+      <main className="min-w-0 flex-1">
+        <div hidden={section !== 'photos'} className="h-full">
+          <Photos />
+        </div>
+        <div hidden={section !== 'faces'} className="h-full overflow-y-auto">
+          <Faces />
+        </div>
       </main>
     </div>
   )
