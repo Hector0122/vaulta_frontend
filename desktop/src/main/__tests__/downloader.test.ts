@@ -91,6 +91,30 @@ describe('missingFiles', () => {
     expect((await missingFiles(t.dir, cloud)).map((c) => c.id)).toEqual(['d', 'e'])
   })
 
+  it('what came from the backup without a content hash: videos by size, photos by day and count', async () => {
+    const t = await setup([])
+    const old = (id: string, path: string, size = 1): CloudFile => ({ id, path, filename: 'x', size, contentHash: null })
+    t.put('fotos/2008/03-Marzo/2008-03-18_040212_b.jpg', 'una') // the cloud has it as _B and, twice, as _b
+    t.put('fotos/2022/04-Abril/2022-04-09_142028_C.jpeg', 'otra hora y .jpeg') // the cloud has it as 120000_Z.jpg
+    t.put('fotos/2022/04-Abril/2022-04-09_142030.jpeg', 'otra del mismo día')
+    t.put('fotos/2026/12-Diciembre/2026-12-14_153000_cccc.jpg', 'bajada antes') // a download: stands for no old photo
+    t.put('videos/2022/01-Enero/2022-01-05_101010.mp4', 'video original') // the cloud dates it in 2018
+    const cloud = [
+      old('B', 'fotos/2008/03-Marzo/2008-03-18_040212_B.jpg'),
+      old('b', 'fotos/2008/03-Marzo/2008-03-18_040212_b.jpg'),
+      old('z', 'fotos/2022/04-Abril/2022-04-09_120000_Z.jpg'),
+      old('y', 'fotos/2022/04-Abril/2022-04-09_120000_Y.jpg'),
+      old('x', 'fotos/2022/04-Abril/2022-04-09_120000_X.jpg'), // a third one that day: the folder has only two
+      old('otro-dia', 'fotos/2022/04-Abril/2022-04-10_120000.jpg'),
+      cloudFile('c', 'fotos/2026/12-Diciembre/2026-12-14_153000_cccc.jpg'),
+      old('app-vieja', 'fotos/2026/12-Diciembre/2026-12-14_160000.jpg'),
+      cloudFile('celular', 'fotos/2022/04-Abril/2022-04-09_180000_abcd1234.jpg'), // with a hash a spare photo of the day is not enough
+      old('v', 'videos/2018/03-Marzo/2018-03-01_090000.mp4', 'video original'.length),
+      old('v-falta', 'videos/2018/03-Marzo/2018-03-02_090000.mp4', 999)
+    ]
+    expect((await missingFiles(t.dir, cloud)).map((c) => c.id)).toEqual(['x', 'otro-dia', 'app-vieja', 'celular', 'v-falta'])
+  })
+
   it('ignores paths that would leave the folder, hide the file or are not a photo or video', async () => {
     const t = await setup([])
     const bad = ['../fuera.jpg', '/etc/x.jpg', 'fotos/../../x.jpg', 'fotos/.oculta/x.jpg', 'fotos/.x.jpg', 'fotos/x.sh', 'fotos\\x.jpg', '']

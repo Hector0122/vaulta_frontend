@@ -39,6 +39,7 @@ interface MediaFile {
 }
 
 export const isMedia = (name: string): boolean => extname(name).toLowerCase() in MIME
+export const isVideo = (name: string): boolean => MIME[extname(name).toLowerCase()]?.startsWith('video/') ?? false
 /** What tells one version of a file from another without reading it. */
 export const fileSig = (s: Stats): string => `${s.size}:${Math.floor(s.mtimeMs)}`
 

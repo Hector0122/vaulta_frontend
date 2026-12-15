@@ -11,22 +11,26 @@ import { pipeline } from 'stream/promises'
 import type { ReadableStream } from 'stream/web'
 import type { DownloadStatus } from '../shared/types'
 import { ApiError } from './session'
-import { fileSig, isMedia, listMedia } from './uploader'
+import { fileSig, isMedia, isVideo, listMedia } from './uploader'
 
 /** One row of GET /photos/backup-list. */
 export interface CloudFile {
   id: string
   /** Where it goes inside the folder, e.g. fotos/2026/12-Diciembre/2026-12-14_153000_ab12cd34.jpg */
   path: string
-  /** Name and size of the file as it was uploaded (the original, not what the cloud stores). */
+  /** Name and size of the file as it was uploaded through the app (the original, not what the cloud stores). */
   filename: string
   size: number
-  /** sha256 of the uploaded file; missing in photos uploaded before October 2026. */
+  /** sha256 of the uploaded file. Missing in what was loaded from the backup or by the first versions of the app: there, name and size of a photo are not the original's. */
   contentHash: string | null
 }
 
-/** The bulk upload saved names like this, so both sides are compared after the same cleaning. */
+/** Names are saved like this on upload, so both sides are compared after the same cleaning. */
 const cleanName = (name: string): string => name.replace(/[^\w.-]/g, '_')
+
+/** Folder and day of a file named by date (2026-12-14_153000….jpg), or null. Lower case: the backup disk does not tell B.jpg from b.jpg. */
+const dayOf = (path: string): string | null =>
+  /^\d{4}-\d{2}-\d{2}_/.test(basename(path)) ? `${dirname(path)}/${basename(path).slice(0, 10)}`.toLowerCase() : null
 
 /** A path sent by the server is used only if it stays inside the folder and the folder scan will see it afterwards. */
 const isSafePath = (path: string): boolean =>
@@ -41,11 +45,20 @@ async function sha256(path: string): Promise<string> {
 /**
  * Cloud files the folder does not have. It has one when a file is where a download would put it,
  * or has the uploaded name and size, or (any name) has the same size and the same content.
+ *
+ * What was loaded from the backup before the app kept content hashes cannot be compared that way,
+ * and its name in the cloud is often not the one in the folder (another letter in a burst, .jpeg → .jpg):
+ * - a video is here when a video of exactly its size is (videos are stored untouched);
+ * - a photo is here when the folder has a photo of the same day that no other cloud photo accounts for.
+ * shortcut: that last rule counts photos per day instead of looking at them, so a photo the folder keeps
+ * under another day, or the cloud holds twice, is downloaded again (9 of 12,179 in the real backup); compare pictures if that grows.
  */
 export async function missingFiles(folder: string, cloud: CloudFile[]): Promise<CloudFile[]> {
   const local = await listMedia(folder)
-  const paths = new Set(local.map((f) => f.path))
+  const paths = new Set(local.map((f) => f.path.toLowerCase()))
+  const unclaimed = new Set(paths)
   const named = new Set(local.map((f) => `${cleanName(basename(f.path))}|${f.size}`))
+  const videoSizes = new Set(local.filter((f) => isVideo(f.path)).map((f) => f.size))
   const hashes = new Map<string, Promise<string | null>>()
   const sameContent = async (c: CloudFile): Promise<boolean> => {
     for (const f of local) {
@@ -56,14 +69,27 @@ export async function missingFiles(folder: string, cloud: CloudFile[]): Promise<
     return false
   }
 
-  const missing: CloudFile[] = []
+  const rest: CloudFile[] = []
   for (const c of cloud) {
     if (!isSafePath(c.path)) continue
-    if (paths.has(join(folder, c.path)) || named.has(`${cleanName(c.filename)}|${c.size}`)) continue
-    if (c.contentHash && (await sameContent(c))) continue
-    missing.push(c)
+    const place = join(folder, c.path).toLowerCase()
+    unclaimed.delete(place)
+    if (paths.has(place) || named.has(`${cleanName(c.filename)}|${c.size}`)) continue
+    if (c.contentHash ? await sameContent(c) : isVideo(c.path) && videoSizes.has(c.size)) continue
+    rest.push(c)
   }
-  return missing
+  // Photos of each day that are in the folder and are not any cloud file's place: each stands for one old photo.
+  const spare = new Map<string, number>()
+  for (const p of unclaimed) {
+    const day = dayOf(p.slice(folder.length + 1))
+    if (day) spare.set(day, (spare.get(day) ?? 0) + 1)
+  }
+  return rest.filter((c) => {
+    const day = c.contentHash ? null : dayOf(c.path)
+    const left = day ? (spare.get(day) ?? 0) : 0
+    if (left > 0) spare.set(day!, left - 1)
+    return left === 0
+  })
 }
 
 export interface DownloadDeps {
