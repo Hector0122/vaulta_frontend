@@ -1,6 +1,7 @@
 // Vaulta session for the desktop app: JWT + refresh token in <userData>/session.json,
 // encrypted with the OS credential store (Electron safeStorage). Tokens never reach the
 // renderer; it asks main to make API calls through request().
+import { openAsBlob } from 'fs'
 import { readFile, rename, rm, writeFile } from 'fs/promises'
 import type { User } from '../shared/types'
 
@@ -9,6 +10,16 @@ export interface SecretBox {
   isEncryptionAvailable(): boolean
   encryptString(plain: string): Buffer
   decryptString(encrypted: Buffer): string
+}
+
+/** An API answer that is not 2xx; status tells a rejected request (4xx) from a server or network problem. */
+export class ApiError extends Error {
+  constructor(
+    message: string,
+    readonly status: number
+  ) {
+    super(message)
+  }
 }
 
 interface Tokens {
@@ -88,9 +99,17 @@ export class Session {
     return this.refreshing
   }
 
-  /** Authenticated JSON call to the Vaulta API; refreshes the token once on 401. */
+  /** Uploads one photo or video from disk (streamed, not loaded into memory). The server skips exact duplicates. */
+  async upload(path: string, filename: string, type: string): Promise<{ id: string; duplicate: boolean }> {
+    const form = new FormData()
+    form.append('file', await openAsBlob(path, { type }), filename)
+    return this.request('POST', '/photos/upload', form)
+  }
+
+  /** Authenticated call to the Vaulta API (JSON, or a FormData upload); refreshes the token once on 401. */
   async request<T>(method: string, path: string, body?: unknown): Promise<T> {
     if (!path.startsWith('/')) throw new Error('Ruta inválida')
+    const isForm = body instanceof FormData
     for (let attempt = 0; ; attempt++) {
       const t = await this.load()
       if (!t) throw new Error('Sesión expirada')
@@ -98,9 +117,9 @@ export class Session {
         method,
         headers: {
           Authorization: `Bearer ${t.token}`,
-          ...(body !== undefined ? { 'Content-Type': 'application/json' } : {})
+          ...(body !== undefined && !isForm ? { 'Content-Type': 'application/json' } : {})
         },
-        body: body !== undefined ? JSON.stringify(body) : undefined
+        body: isForm ? body : body !== undefined ? JSON.stringify(body) : undefined
       })
       if (res.status === 401) {
         if (attempt === 0 && (await this.refresh())) continue
@@ -109,7 +128,7 @@ export class Session {
       }
       if (!res.ok) {
         const err = (await res.json().catch(() => null)) as { message?: string } | null
-        throw new Error(err?.message || `Error ${res.status}`)
+        throw new ApiError(err?.message || `Error ${res.status}`, res.status)
       }
       const text = await res.text()
       return (text ? JSON.parse(text) : undefined) as T

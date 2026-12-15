@@ -1,8 +1,10 @@
-import { app, BrowserWindow, ipcMain, nativeTheme, safeStorage, shell } from 'electron'
+import { app, BrowserWindow, dialog, ipcMain, nativeTheme, safeStorage, shell } from 'electron'
 import { execFile } from 'child_process'
 import { tmpdir } from 'os'
 import { join } from 'path'
+import type { ScanCommand, ScanProgress } from '../shared/types'
 import { Session } from './session'
+import { FolderUploader } from './uploader'
 import { checkForUpdate, installMode, installUpdate, type DesktopUpdate } from './updater'
 import iconPath from '../../build/icon.png?asset'
 
@@ -16,7 +18,11 @@ async function main(): Promise<void> {
 
   const session = new Session(join(app.getPath('userData'), 'session.json'), safeStorage, API_URL)
   ipcMain.handle('session:user', () => session.user())
-  ipcMain.handle('session:login', (_e, email: string, password: string) => session.login(email, password))
+  ipcMain.handle('session:login', async (_e, email: string, password: string) => {
+    const user = await session.login(email, password)
+    void uploader.sync() // files that were waiting for a session
+    return user
+  })
   ipcMain.handle('session:logout', () => session.logout())
   ipcMain.handle('api:request', (_e, method: string, path: string, body?: unknown) => {
     if (!METHODS.has(method)) throw new Error('Método inválido')
@@ -67,8 +73,54 @@ async function main(): Promise<void> {
     app.exit(0)
   })
 
-  if (process.env.ELECTRON_RENDERER_URL) win.loadURL(process.env.ELECTRON_RENDERER_URL)
-  else win.loadFile(join(__dirname, '../renderer/index.html'))
+  // "Carpeta de Vaulta": new files in the chosen folder upload by themselves.
+  const uploader = new FolderUploader(
+    join(app.getPath('userData'), 'uploads.json'),
+    (path, name, mime) => session.upload(path, name, mime),
+    (s) => {
+      if (!win.isDestroyed()) win.webContents.send('upload:status', s)
+    }
+  )
+  ipcMain.handle('upload:status', () => uploader.status())
+  ipcMain.handle('upload:choose-folder', async () => {
+    const picked = await dialog.showOpenDialog(win, { title: 'Carpeta de Vaulta', properties: ['openDirectory', 'createDirectory'] })
+    return picked.canceled ? uploader.status() : uploader.setFolder(picked.filePaths[0])
+  })
+  ipcMain.handle('upload:stop', () => uploader.setFolder(null))
+  await uploader.load()
+  // The folder watcher can miss changes (network or unplugged disks): look again every 10 minutes.
+  setInterval(() => void uploader.sync(), 10 * 60_000)
+
+  // Face scan: a hidden window does the TensorFlow work on the GPU; main only relays messages
+  // between the two windows and downloads the photos (a renderer cannot read R2 pixels: no CORS).
+  const scanner = new BrowserWindow({
+    show: false,
+    webPreferences: { preload: join(__dirname, '../preload/index.js'), sandbox: false, backgroundThrottling: false }
+  })
+  const scannerReady = new Promise<void>((resolve) => scanner.webContents.once('did-finish-load', () => resolve()))
+  win.on('closed', () => scanner.destroy())
+  ipcMain.on('scan:control', async (_e, cmd: ScanCommand) => {
+    await scannerReady
+    if (!scanner.isDestroyed()) scanner.webContents.send('scan:control', cmd)
+  })
+  ipcMain.on('scan:progress', (_e, p: ScanProgress) => {
+    if (!win.isDestroyed()) win.webContents.send('scan:progress', p)
+  })
+  ipcMain.handle('scan:fetch-image', async (_e, url: string) => {
+    // Only what the API hands out: signed https links (or the API itself when it runs locally).
+    if (!url.startsWith('https://') && !url.startsWith(`${API_URL}/`)) throw new Error('Enlace de foto inválido')
+    const res = await fetch(url, { signal: AbortSignal.timeout(60_000) })
+    if (!res.ok) throw new Error(`No se pudo descargar la foto (HTTP ${res.status})`)
+    return new Uint8Array(await res.arrayBuffer())
+  })
+
+  if (process.env.ELECTRON_RENDERER_URL) {
+    win.loadURL(process.env.ELECTRON_RENDERER_URL)
+    scanner.loadURL(`${process.env.ELECTRON_RENDERER_URL}/scanner.html`)
+  } else {
+    win.loadFile(join(__dirname, '../renderer/index.html'))
+    scanner.loadFile(join(__dirname, '../renderer/scanner.html'))
+  }
 }
 
 app.on('window-all-closed', () => app.quit())

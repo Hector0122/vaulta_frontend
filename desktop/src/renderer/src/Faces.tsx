@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import type { FaceMatch, Person, PersonPhoto, UnconfirmedFace } from '../../shared/types'
+import type { FaceMatch, Person, PersonPhoto, ScanProgress, UnconfirmedFace } from '../../shared/types'
 import { toggleSelection } from '../../shared/selection'
 import { api, inBatches, q } from './api'
 
@@ -451,6 +451,68 @@ function PersonView({
   )
 }
 
+/** Face scan status. The scan itself runs in a hidden window; it starts when this shows up. */
+function ScanStatus({ onShowNew }: { onShowNew: () => void }): React.JSX.Element | null {
+  const [p, setP] = useState<ScanProgress | null>(null)
+  /** Faces already on screen, so "Ver caras nuevas" only shows when there are more. */
+  const [seen, setSeen] = useState(0)
+
+  useEffect(() => {
+    const off = window.api.onScanProgress((next) => {
+      setP(next)
+      if (next.done === 0) setSeen(0) // a new run counts from zero
+    })
+    window.api.scanControl('start')
+    return off
+  }, [])
+  // Photos uploaded from the phone while the app is open: look again every 10 minutes, unless paused.
+  const paused = p?.state === 'paused'
+  useEffect(() => {
+    if (paused) return
+    const timer = setInterval(() => window.api.scanControl('start'), 10 * 60_000)
+    return () => clearInterval(timer)
+  }, [paused])
+
+  if (!p) return null
+  const counts = `${p.done} fotos, ${p.faces} caras`
+  const text = {
+    running: `Escaneando caras… ${counts}`,
+    paused: `Escaneo en pausa (${counts})`,
+    idle: p.done > 0 ? `Escaneo terminado: ${counts}` : 'Caras al día: no hay fotos por escanear',
+    error: `El escaneo se detuvo: ${p.error}`
+  }[p.state]
+  return (
+    <div role="status" className="mb-6 flex flex-wrap items-center gap-3 rounded-lg bg-white/5 px-4 py-2 text-sm text-neutral-400">
+      <span className={p.state === 'error' ? 'text-red-400' : undefined}>
+        {text}
+        {p.failed > 0 && ` · ${p.failed} no se pudieron leer`}
+      </span>
+      {p.faces > seen && (
+        <button
+          className="btn"
+          onClick={() => {
+            setSeen(p.faces)
+            onShowNew()
+          }}
+        >
+          Ver caras nuevas
+        </button>
+      )}
+      {p.state === 'running' ? (
+        <button className="btn ml-auto" onClick={() => window.api.scanControl('pause')}>
+          Pausar
+        </button>
+      ) : (
+        p.state !== 'idle' && (
+          <button className="btn ml-auto" onClick={() => window.api.scanControl('start')}>
+            {p.state === 'paused' ? 'Reanudar' : 'Reintentar'}
+          </button>
+        )
+      )}
+    </div>
+  )
+}
+
 export default function Faces(): React.JSX.Element {
   const [tab, setTab] = useState<'review' | 'people'>('review')
   const [person, setPerson] = useState<string | null>(null)
@@ -462,9 +524,16 @@ export default function Faces(): React.JSX.Element {
     loadPeople()
   }, [loadPeople])
   const names = people.map((p) => p.name)
+  /** Bumped to reload the review list (it remounts) when the scan found new faces. */
+  const [reviewKey, setReviewKey] = useState(0)
+  const showNewFaces = useCallback(() => {
+    setReviewKey((k) => k + 1)
+    loadPeople()
+  }, [loadPeople])
 
   return (
     <div className="p-8">
+      <ScanStatus onShowNew={showNewFaces} />
       <ErrorLine error={error} />
       {person ? (
         <PersonView
@@ -485,7 +554,7 @@ export default function Faces(): React.JSX.Element {
             </button>
           </div>
           {tab === 'review' ? (
-            <Review names={names} onChanged={loadPeople} />
+            <Review key={reviewKey} names={names} onChanged={loadPeople} />
           ) : (
             <PeopleGrid people={people} onOpen={setPerson} />
           )}

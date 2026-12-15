@@ -1,7 +1,16 @@
 # Vaulta — Escritorio
 
-App de Electron (Linux) que usa la misma API que el celular. Hoy: iniciar sesión y **Caras**
-(revisar caras sin nombre en bloque, personas, renombrar/unir, "buscar más").
+App de Electron (Linux) que usa la misma API que el celular. Hoy:
+
+- **Caras**: revisar caras sin nombre en bloque, personas, renombrar/unir, "buscar más".
+- **Escaneo de caras**: la detección (TensorFlow.js) corre aquí y no en el servidor. Una ventana oculta
+  (`scanner.html`) pide las fotos pendientes (`GET /faces/pending`), detecta con la GPU (WebGL) y manda los
+  resultados (`POST /faces/ingest`). Empieza sola al abrir la app y revisa cada 10 minutos. Los modelos están en
+  `src/renderer/public/models` (los mismos de `backend/models/face-api`) y los parámetros en
+  `src/renderer/src/scanner.ts` deben seguir iguales a los de `backend/src/faces/face-detect.mjs`.
+- **Carpeta de Vaulta**: eliges una carpeta y las fotos y videos que metas ahí se suben solos (`src/main/uploader.ts`).
+  Es de un solo sentido (laptop → nube): lo que ya estaba en la carpeta al elegirla no se sube, y borrar un
+  archivo aquí no borra nada en la nube.
 
 ```sh
 pnpm install

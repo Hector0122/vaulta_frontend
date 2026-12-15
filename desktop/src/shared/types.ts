@@ -1,3 +1,5 @@
+import type { ScanCounts } from './scan'
+
 export interface User {
   id: string
   email: string
@@ -16,6 +18,39 @@ export interface VaultaAPI {
   /** Downloads and installs it (the system asks for the password), then restarts; an AppImage opens the page. */
   installUpdate(): Promise<void>
   onUpdateProgress(cb: (p: { stage: 'download'; percent: number } | { stage: 'install' }) => void): () => void
+
+  uploadStatus(): Promise<UploadStatus>
+  /** Opens the system's folder picker; what is already in the folder is left alone, new files upload. */
+  chooseUploadFolder(): Promise<UploadStatus>
+  stopUpload(): Promise<UploadStatus>
+  onUploadStatus(cb: (s: UploadStatus) => void): () => void
+
+  /** Starts or pauses the face scan (it runs in a hidden window). Starting twice is harmless. */
+  scanControl(cmd: ScanCommand): void
+  onScanProgress(cb: (p: ScanProgress) => void): () => void
+  // Used only by the hidden scanner window:
+  onScanControl(cb: (cmd: ScanCommand) => void): () => void
+  scanReport(p: ScanProgress): void
+  /** Downloads a photo through the main process (the renderer cannot read R2 pixels: no CORS). */
+  fetchImage(url: string): Promise<Uint8Array<ArrayBuffer>>
+}
+
+/** "Carpeta de Vaulta": what is put in this folder uploads by itself. */
+export interface UploadStatus {
+  folder: string | null
+  state: 'off' | 'idle' | 'uploading' | 'error'
+  /** Files still to upload in this pass. */
+  pending: number
+  /** Uploaded since the app opened. */
+  uploaded: number
+  error?: string
+}
+
+export type ScanCommand = 'start' | 'pause'
+
+export interface ScanProgress extends ScanCounts {
+  state: 'running' | 'paused' | 'idle' | 'error'
+  error?: string
 }
 
 export interface UpdateOffer {
