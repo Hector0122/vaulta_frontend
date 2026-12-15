@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { FaceMatch, Person, PersonPhoto, ScanProgress, UnconfirmedFace } from '../../shared/types'
+import { faceCrop, type FaceBox } from '../../shared/crop'
 import { toggleSelection } from '../../shared/selection'
 import { api, inBatches, q } from './api'
 
@@ -40,8 +41,26 @@ function useSelection(ids: string[]) {
 interface Tile {
   id: string
   uri: string | null
+  /** Show only this face instead of the whole photo. */
+  face?: { uri: string; box: FaceBox }
   caption?: string
   chips?: { label: string; onClick: () => void }[]
+}
+
+/** Only the face: the picture is placed inside the square tile once its size is known. */
+function FaceImage({ uri, box }: { uri: string; box: FaceBox }): React.JSX.Element {
+  const [crop, setCrop] = useState<{ width: number; left: number; top: number } | null>(null)
+  return (
+    <img
+      src={uri}
+      alt=""
+      loading="lazy"
+      decoding="async"
+      onLoad={(e) => setCrop(faceCrop(e.currentTarget.naturalWidth, e.currentTarget.naturalHeight, box))}
+      className={`absolute max-w-none ${crop ? '' : 'size-full opacity-0'}`}
+      style={crop ? { width: `${crop.width}%`, left: `${crop.left}%`, top: `${crop.top}%` } : undefined}
+    />
+  )
 }
 
 function TileGrid({
@@ -67,7 +86,11 @@ function TileGrid({
                 on ? 'ring-violet-500' : 'ring-transparent hover:ring-white/20'
               }`}
             >
-              {t.uri && <img src={t.uri} alt="" loading="lazy" className="size-full object-cover" />}
+              {t.face ? (
+                <FaceImage {...t.face} />
+              ) : (
+                t.uri && <img src={t.uri} alt="" loading="lazy" className="size-full object-cover" />
+              )}
               {on && (
                 <span className="absolute top-2 right-2 flex size-6 items-center justify-center rounded-full bg-violet-500 text-xs font-bold text-(--onPrimary)">
                   ✓
@@ -221,6 +244,7 @@ function Review({ names, onChanged }: { names: string[]; onChanged: () => void }
         tiles={faces.map((f) => ({
           id: f.id,
           uri: f.photoUri,
+          face: f.faceUri && f.box ? { uri: f.faceUri, box: f.box } : undefined,
           chips: f.suggestions.map((s) => ({
             label: s.personName,
             onClick: () => patch([f.id], confirmAs(s.personName))
@@ -409,6 +433,7 @@ function PersonView({
             tiles={matches.map((m) => ({
               id: m.faceId,
               uri: m.photoUri,
+              face: m.faceUri && m.box ? { uri: m.faceUri, box: m.box } : undefined,
               caption: `parecido ${Math.round((1 - m.distance) * 100)}%`
             }))}
           />

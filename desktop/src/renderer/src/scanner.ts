@@ -1,10 +1,10 @@
 // Runs in the hidden scanner window. The main window says start/pause; this reports progress back.
 import * as faceapi from '@vladmandic/face-api'
+import { FACE_DETECT_MAX_SIDE } from '../../shared/crop'
 import { runScan, type ConfirmedPerson, type DetectedFace, type PendingPhoto } from '../../shared/scan'
 import { errorText } from './api'
 
 // Keep in sync with backend/src/faces/face-detect.mjs: boxes and encodings must match what the server produced.
-const FACE_DETECT_MAX_SIDE = 1024
 const FACE_INPUT_SIZE = 608
 const FACE_MIN_SCORE = 0.2
 

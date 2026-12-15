@@ -1,3 +1,4 @@
+import type { FaceBox } from './crop'
 import type { ScanCounts } from './scan'
 
 export interface User {
@@ -25,6 +26,13 @@ export interface VaultaAPI {
   stopUpload(): Promise<UploadStatus>
   onUploadStatus(cb: (s: UploadStatus) => void): () => void
 
+  downloadStatus(): Promise<DownloadStatus>
+  /** Compares the cloud with the folder again. */
+  checkDownload(): void
+  /** Brings to the folder the cloud files it is missing; nothing already there is replaced. */
+  startDownload(): void
+  onDownloadStatus(cb: (s: DownloadStatus) => void): () => void
+
   /** Starts or pauses the face scan (it runs in a hidden window). Starting twice is harmless. */
   scanControl(cmd: ScanCommand): void
   onScanProgress(cb: (p: ScanProgress) => void): () => void
@@ -43,6 +51,18 @@ export interface UploadStatus {
   pending: number
   /** Uploaded since the app opened. */
   uploaded: number
+  error?: string
+}
+
+/** Cloud → folder: files that are in the cloud and not in the folder. */
+export interface DownloadStatus {
+  state: 'off' | 'checking' | 'idle' | 'downloading' | 'error'
+  /** Files in the cloud at the last comparison; cloud - missing are already in the folder. */
+  cloud: number
+  /** Cloud files the folder does not have (still to download). */
+  missing: number
+  /** Downloaded since the app opened. */
+  downloaded: number
   error?: string
 }
 
@@ -72,6 +92,9 @@ export interface UnconfirmedFace {
   id: string
   photoId: string
   photoUri: string | null
+  /** The picture the face was detected on and where it is (not sent by servers before December 2026). */
+  faceUri?: string
+  box?: FaceBox
   suggestions: { personName: string; distance: number }[]
 }
 
@@ -86,5 +109,7 @@ export interface FaceMatch {
   faceId: string
   photoId: string
   photoUri: string
+  faceUri?: string
+  box?: FaceBox
   distance: number
 }
