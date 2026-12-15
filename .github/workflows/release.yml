@@ -28,3 +28,29 @@ jobs:
       - run: gh release create "$GITHUB_REF_NAME" android/app/build/outputs/apk/release/app-release.apk --generate-notes
         env:
           GH_TOKEN: ${{ github.token }}
+
+  # Linux desktop app (desktop/): same release as the APK, so the version comes from the tag too.
+  # The installed .deb looks for vaulta_<version>_amd64.deb in the latest release to update itself.
+  deb:
+    needs: apk
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: desktop/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: pnpm
+          cache-dependency-path: desktop/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: npm pkg set version="${GITHUB_REF_NAME#v}"
+      - run: pnpm test
+      - run: pnpm build:linux
+      - run: gh release upload "$GITHUB_REF_NAME" dist/*.deb dist/*.AppImage --clobber
+        env:
+          GH_TOKEN: ${{ github.token }}

@@ -41,6 +41,16 @@ React Native · TypeScript · React Navigation
 
 > API en NestJS + Cloudflare R2: **[vaulta_backend](https://github.com/Hector0122/vaulta_backend)**
 
+## Descargar
+
+En **[Releases](../../releases)**, cada versión trae:
+
+- `app-release.apk` → Android.
+- `vaulta_<versión>_amd64.deb` → Linux: `sudo apt install ./vaulta_*.deb` (queda en el menú como "Vaulta"). Por ahora trae **Caras**: revisar y nombrar caras en bloque, personas, unir y "buscar más". Al abrirla avisa *Hay una versión nueva* → **Actualizar** baja el `.deb`, lo instala (pide tu contraseña) y se reinicia.
+- `Vaulta-<versión>.AppImage` → Linux sin instalar (al actualizar abre la página de la versión).
+
+Para sacar una versión: `git tag vX.Y.Z && git push origin vX.Y.Z` (siempre `X.Y.Z`, tres números). GitHub Actions arma la APK, crea el release y luego le sube el `.deb` y el AppImage (código en [`desktop/`](desktop/)).
+
 ## Licencia
 
 MIT — ver [LICENSE](LICENSE)

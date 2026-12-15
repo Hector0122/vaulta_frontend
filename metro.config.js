@@ -14,6 +14,8 @@ const config = {
     babelTransformerPath: require.resolve('react-native-svg-transformer'),
   },
   resolver: {
+    // desktop/ is the Electron app: its own node_modules (React DOM, Electron) must not reach the phone bundle.
+    blockList: [defaultConfig.resolver.blockList, new RegExp(`^${__dirname}/desktop/.*`)].flat(),
     assetExts: assetExts.filter(ext => ext !== 'svg'),
     sourceExts: [...sourceExts, 'svg'],
   },
