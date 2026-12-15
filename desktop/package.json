@@ -1,0 +1,39 @@
+{
+  "name": "vaulta",
+  "version": "0.1.0",
+  "description": "Vaulta para escritorio: tus fotos y caras en la laptop",
+  "main": "./out/main/index.js",
+  "author": "Hector Paramo",
+  "license": "MIT",
+  "scripts": {
+    "dev": "electron-vite dev",
+    "start": "electron-vite preview",
+    "typecheck:node": "tsc --noEmit -p tsconfig.node.json --composite false",
+    "typecheck:web": "tsc --noEmit -p tsconfig.web.json --composite false",
+    "typecheck": "pnpm typecheck:node && pnpm typecheck:web",
+    "build": "pnpm typecheck && electron-vite build",
+    "build:linux": "pnpm build && electron-builder --linux --publish never",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@electron-toolkit/tsconfig": "^2.0.0",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^22.20.7",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^5.2.0",
+    "@vladmandic/face-api": "1.7.15",
+    "electron": "^39.8.10",
+    "electron-builder": "^26.18.1",
+    "electron-vite": "^5.0.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.8",
+    "vitest": "^4.1.12"
+  },
+  "packageManager": "pnpm@12.25.1",
+  "desktopName": "vaulta.desktop",
+  "homepage": "https://github.com/Hector0122/vaulta_frontend"
+}
