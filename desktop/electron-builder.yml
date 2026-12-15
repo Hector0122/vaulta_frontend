@@ -1,0 +1,19 @@
+# Instaladores de escritorio. `pnpm build:linux` → dist/Vaulta-<versión>.AppImage y dist/vaulta_<versión>_amd64.deb
+appId: dev.vaulta.app
+productName: Vaulta
+directories:
+  output: dist
+  buildResources: build
+files:
+  - out/**
+  - package.json
+linux:
+  target: [deb, AppImage]
+  category: Graphics
+  icon: build/icon.png
+  synopsis: Tus fotos privadas
+  maintainer: Hector Paramo
+  syncDesktopName: true
+  artifactName: ${productName}-${version}.${ext}
+deb:
+  artifactName: ${name}_${version}_${arch}.${ext}
