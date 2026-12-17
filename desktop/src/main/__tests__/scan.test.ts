@@ -1,21 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { matchPerson, runScan, type DetectedFace, type PendingPhoto, type ScanDeps } from '../../shared/scan'
+import { runScan, type DetectedFace, type PendingPhoto, type ScanDeps } from '../../shared/scan'
 
-const enc = (v: number): number[] => Array(128).fill(v)
+const enc = (v: number): number[] => Array(512).fill(v)
 const face = (v: number): DetectedFace => ({ encoding: enc(v), boxX: 0, boxY: 0, boxWidth: 10, boxHeight: 10 })
-
-describe('matchPerson', () => {
-  const ana = { personName: 'Ana', encodings: [enc(0.1), enc(0.1)] }
-  const luis = { personName: 'Luis', encodings: [enc(0.5)] }
-
-  it('names a face only when it is close to one person and clearly closer than the next', () => {
-    expect(matchPerson(enc(0.11), [ana, luis])).toBe('Ana')
-    expect(matchPerson(enc(0.3), [ana, luis])).toBeUndefined() // too far from both
-    const twin = { personName: 'Eva', encodings: [enc(0.12)] }
-    expect(matchPerson(enc(0.11), [ana, twin])).toBeUndefined() // two people about as close
-    expect(matchPerson(enc(0.11), [])).toBeUndefined()
-  })
-})
 
 /** A fake server: `pending` shrinks as photos are ingested, pages of 2, cursor = last id of the page. */
 function fakeServer(ids: string[], broken: string[] = []) {
@@ -23,7 +10,6 @@ function fakeServer(ids: string[], broken: string[] = []) {
   const ingested: string[][] = []
   let stop = false
   const deps: ScanDeps = {
-    people: async () => [{ personName: 'Ana', encodings: [enc(0.1)] }],
     pending: async (cursor) => {
       const from = cursor ? pending.findIndex((p) => p.id === cursor) + 1 : 0
       const photos = pending.slice(from, from + 2)
@@ -35,7 +21,8 @@ function fakeServer(ids: string[], broken: string[] = []) {
     },
     ingest: async (results) => {
       ingested.push(results.map((r) => r.photoId))
-      expect(results.every((r) => r.faces[0].personName === 'Ana')).toBe(true)
+      // Naming is the server's job (it honors FACE_AUTO_NAME): the app sends faces as found.
+      expect(results.every((r) => !('personName' in r.faces[0]))).toBe(true)
       pending = pending.filter((p) => !results.some((r) => r.photoId === p.id))
     },
     onProgress: () => {},
@@ -45,7 +32,7 @@ function fakeServer(ids: string[], broken: string[] = []) {
 }
 
 describe('runScan', () => {
-  it('scans every pending photo page by page and names known people', async () => {
+  it('scans every pending photo page by page and sends the faces unnamed', async () => {
     const s = fakeServer(['a', 'b', 'c', 'd', 'e'])
     expect(await runScan(s.deps)).toEqual({ done: 5, faces: 5, failed: 0 })
     expect(s.ingested).toEqual([['a', 'b'], ['c', 'd'], ['e']])

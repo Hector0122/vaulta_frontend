@@ -1,5 +1,5 @@
 import type { FaceBox } from './crop'
-import type { ScanCounts } from './scan'
+import type { DetectedFace, ScanCounts } from './scan'
 
 export interface User {
   id: string
@@ -41,6 +41,10 @@ export interface VaultaAPI {
   scanReport(p: ScanProgress): void
   /** Downloads a photo through the main process (the renderer cannot read R2 pixels: no CORS). */
   fetchImage(url: string): Promise<Uint8Array<ArrayBuffer>>
+  /** Loads the face engine, downloading its models the first time (progress comes as ScanProgress.model). */
+  prepareFaceEngine(): Promise<void>
+  /** Faces in an RGBA picture (canvas ImageData), boxes in its pixels. */
+  detectFaces(img: { data: Uint8ClampedArray; width: number; height: number }): Promise<DetectedFace[]>
 }
 
 /** "Carpeta de Vaulta": what is put in this folder uploads by itself. */
@@ -71,6 +75,8 @@ export type ScanCommand = 'start' | 'pause'
 export interface ScanProgress extends ScanCounts {
   state: 'running' | 'paused' | 'idle' | 'error'
   error?: string
+  /** 0..1 while the face models download (first scan only). */
+  model?: number
 }
 
 export interface UpdateOffer {
