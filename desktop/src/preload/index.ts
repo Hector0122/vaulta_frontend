@@ -27,7 +27,9 @@ const api: VaultaAPI = {
   onScanProgress: (cb) => on('scan:progress', cb),
   onScanControl: (cb) => on('scan:control', cb),
   scanReport: (p) => ipcRenderer.send('scan:progress', p),
-  fetchImage: (url) => ipcRenderer.invoke('scan:fetch-image', url)
+  fetchImage: (url) => ipcRenderer.invoke('scan:fetch-image', url),
+  prepareFaceEngine: () => ipcRenderer.invoke('scan:prepare'),
+  detectFaces: (img) => ipcRenderer.invoke('scan:detect', img)
 }
 
 contextBridge.exposeInMainWorld('api', api)

@@ -501,7 +501,10 @@ function ScanStatus({ onShowNew }: { onShowNew: () => void }): React.JSX.Element
   if (!p) return null
   const counts = `${p.done} fotos, ${p.faces} caras`
   const text = {
-    running: `Escaneando caras… ${counts}`,
+    running:
+      p.model !== undefined
+        ? `Bajando el motor de caras (solo la primera vez)… ${Math.round(p.model * 100)}%`
+        : `Escaneando caras… ${counts}`,
     paused: `Escaneo en pausa (${counts})`,
     idle: p.done > 0 ? `Escaneo terminado: ${counts}` : 'Caras al día: no hay fotos por escanear',
     error: `El escaneo se detuvo: ${p.error}`

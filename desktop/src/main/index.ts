@@ -3,6 +3,8 @@ import { execFile } from 'child_process'
 import { tmpdir } from 'os'
 import { join } from 'path'
 import type { ScanCommand, ScanProgress } from '../shared/types'
+import { FaceEngine, type Rgba } from './faceEngine'
+import { ensureModels } from './faceModels'
 import { Session } from './session'
 import { FolderDownloader, type CloudFile } from './downloader'
 import { FolderUploader } from './uploader'
@@ -129,8 +131,8 @@ async function main(): Promise<void> {
     void downloader.check()
   }, 10 * 60_000)
 
-  // Face scan: a hidden window does the TensorFlow work on the GPU; main only relays messages
-  // between the two windows and downloads the photos (a renderer cannot read R2 pixels: no CORS).
+  // Face scan: a hidden window decodes each photo and hands its pixels to the engine here (ONNX on
+  // the CPU); main also relays progress and downloads the photos (a renderer cannot read R2 pixels: no CORS).
   const scanner = new BrowserWindow({
     show: false,
     webPreferences: { preload: join(__dirname, '../preload/index.js'), sandbox: false, backgroundThrottling: false }
@@ -144,6 +146,22 @@ async function main(): Promise<void> {
   ipcMain.on('scan:progress', (_e, p: ScanProgress) => {
     if (!win.isDestroyed()) win.webContents.send('scan:progress', p)
   })
+  let engine: Promise<FaceEngine> | null = null
+  let shownPercent = -1
+  const loadEngine = (): Promise<FaceEngine> =>
+    (engine ??= ensureModels(join(app.getPath('userData'), 'face-models', 'buffalo_l'), (model) => {
+      // One message per percent, not per downloaded chunk.
+      if (Math.floor(model * 100) === shownPercent || win.isDestroyed()) return
+      shownPercent = Math.floor(model * 100)
+      win.webContents.send('scan:progress', { state: 'running', done: 0, faces: 0, failed: 0, model })
+    })
+      .then((m) => FaceEngine.load(m.det, m.rec))
+      .catch((e) => {
+        engine = null // let "Reintentar" download again
+        throw e
+      }))
+  ipcMain.handle('scan:prepare', async () => void (await loadEngine()))
+  ipcMain.handle('scan:detect', async (_e, img: Rgba) => (await loadEngine()).detect(img))
   ipcMain.handle('scan:fetch-image', async (_e, url: string) => {
     // Only what the API hands out: signed https links (or the API itself when it runs locally).
     if (!url.startsWith('https://') && !url.startsWith(`${API_URL}/`)) throw new Error('Enlace de foto inválido')
