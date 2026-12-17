@@ -15,6 +15,11 @@ import iconPath from '../../build/icon.png?asset'
 const API_URL = (process.env.VAULTA_API_URL || 'https://vaulta-backend-production.up.railway.app').replace(/\/+$/, '')
 const METHODS = new Set(['GET', 'POST', 'PATCH', 'DELETE'])
 
+// No GPU at all: decoding thousands of photos in the hidden scanner window through Chromium's GPU path
+// froze a hybrid Intel+NVIDIA laptop solid (kernel soft lockup inside the NVIDIA driver, 17 dic 2026).
+// The face engine runs on the CPU anyway and the UI is photo grids, so nothing needs acceleration.
+app.disableHardwareAcceleration()
+
 async function main(): Promise<void> {
   if (!app.requestSingleInstanceLock()) return app.quit()
   await app.whenReady()
