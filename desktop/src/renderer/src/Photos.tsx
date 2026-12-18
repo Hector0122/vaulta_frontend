@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { groupByDate, longDate, type Photo } from '../../shared/photos'
+import { isOffline } from '../../shared/offline'
 import { api, q } from './api'
 
 const isVideo = (p: Photo): boolean => p.mimeType.startsWith('video/')
@@ -142,7 +143,7 @@ export default function Photos(): React.JSX.Element {
         </section>
       ))}
       {next === null && photos.length === 0 && <p className="text-sm text-neutral-400">Todavía no hay fotos en tu nube.</p>}
-      {error && (
+      {error && !isOffline(error) && (
         <p role="alert" className="mb-4 flex items-center gap-3 rounded-lg bg-red-500/10 px-4 py-2 text-sm text-red-400">
           {error}
           <button className="btn" onClick={() => void loadMore()}>

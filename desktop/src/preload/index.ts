@@ -19,6 +19,7 @@ const api: VaultaAPI = {
   chooseUploadFolder: () => ipcRenderer.invoke('upload:choose-folder'),
   stopUpload: () => ipcRenderer.invoke('upload:stop'),
   onUploadStatus: (cb) => on('upload:status', cb),
+  syncUpload: () => ipcRenderer.send('upload:sync'),
   downloadStatus: () => ipcRenderer.invoke('download:status'),
   checkDownload: () => ipcRenderer.send('download:check'),
   startDownload: () => ipcRenderer.send('download:start'),

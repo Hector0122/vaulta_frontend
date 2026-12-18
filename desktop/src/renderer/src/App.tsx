@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { DownloadStatus, UpdateOffer, UploadStatus, User } from '../../shared/types'
-import { errorText, onSessionExpired } from './api'
+import { isOffline } from '../../shared/offline'
+import { api, errorText, onOfflineChange, onSessionExpired, setOffline } from './api'
 import Faces from './Faces'
 import Login from './Login'
 import Photos from './Photos'
@@ -51,16 +52,22 @@ function CloudToFolder(): React.JSX.Element | null {
   const [d, setD] = useState<DownloadStatus | null>(null)
 
   useEffect(() => {
-    window.api.downloadStatus().then(setD)
-    return window.api.onDownloadStatus(setD)
+    const show = (next: DownloadStatus): void => {
+      setD(next)
+      if (isOffline(next.error)) setOffline(true)
+    }
+    window.api.downloadStatus().then(show)
+    return window.api.onDownloadStatus(show)
   }, [])
 
   if (!d || d.state === 'off') return null
   const files = (n: number): string => `${n} ${n === 1 ? 'archivo' : 'archivos'}`
   return (
     <div className="mt-2 border-t border-white/5 pt-2">
-      <p role="status" className={d.state === 'error' ? 'text-red-400' : undefined}>
-        {d.state === 'checking'
+      <p role="status" className={d.state === 'error' && !isOffline(d.error) ? 'text-red-400' : undefined}>
+        {isOffline(d.error)
+          ? 'Esperando conexión…'
+          : d.state === 'checking'
           ? 'Comparando con la nube…'
           : d.state === 'downloading'
             ? `Bajando de la nube… faltan ${d.missing}`
@@ -75,7 +82,7 @@ function CloudToFolder(): React.JSX.Element | null {
           Bajar a la carpeta
         </button>
       )}
-      {d.state === 'error' && (
+      {d.state === 'error' && !isOffline(d.error) && (
         <button className="mt-1 hover:text-white" onClick={() => window.api.checkDownload()}>
           Reintentar
         </button>
@@ -89,8 +96,12 @@ function FolderSync(): React.JSX.Element | null {
   const [s, setS] = useState<UploadStatus | null>(null)
 
   useEffect(() => {
-    window.api.uploadStatus().then(setS)
-    return window.api.onUploadStatus(setS)
+    const show = (next: UploadStatus): void => {
+      setS(next)
+      if (isOffline(next.error)) setOffline(true)
+    }
+    window.api.uploadStatus().then(show)
+    return window.api.onUploadStatus(show)
   }, [])
 
   if (!s) return null
@@ -102,8 +113,10 @@ function FolderSync(): React.JSX.Element | null {
           <p className="truncate font-medium text-neutral-200" title={s.folder}>
             📁 {name}
           </p>
-          <p role="status" className={`mt-1 ${s.state === 'error' ? 'text-red-400' : ''}`}>
-            {s.state === 'uploading'
+          <p role="status" className={`mt-1 ${s.state === 'error' && !isOffline(s.error) ? 'text-red-400' : ''}`}>
+            {isOffline(s.error)
+              ? 'Esperando conexión…'
+              : s.state === 'uploading'
               ? `Subiendo… faltan ${s.pending}`
               : s.state === 'error'
                 ? s.error
@@ -144,6 +157,30 @@ export default function App(): React.JSX.Element | null {
   )
 }
 
+const ping = (): void => void api('GET', '/').catch(() => {})
+
+/** True while the server is out of reach; meanwhile it asks again every 10 s to notice when it is back. */
+function useOffline(): boolean {
+  const [offline, setState] = useState(false)
+  useEffect(() => {
+    const off = onOfflineChange(setState)
+    const lost = (): void => setOffline(true)
+    window.addEventListener('offline', lost)
+    window.addEventListener('online', ping)
+    return () => {
+      off()
+      window.removeEventListener('offline', lost)
+      window.removeEventListener('online', ping)
+    }
+  }, [])
+  useEffect(() => {
+    if (!offline) return
+    const timer = setInterval(ping, 10_000)
+    return () => clearInterval(timer)
+  }, [offline])
+  return offline
+}
+
 function Screen(): React.JSX.Element | null {
   const [user, setUser] = useState<User | null | undefined>(undefined)
   const [section, setSection] = useState<'photos' | 'faces'>('photos')
@@ -152,6 +189,20 @@ function Screen(): React.JSX.Element | null {
     window.api.getUser().then(setUser)
     onSessionExpired(() => setUser(null))
   }, [])
+
+  const offline = useOffline()
+  /** Bumped when the connection comes back: the pages remount and load again. */
+  const [reconnects, setReconnects] = useState(0)
+  useEffect(
+    () =>
+      onOfflineChange((value) => {
+        if (value) return
+        setReconnects((n) => n + 1)
+        window.api.syncUpload()
+        window.api.checkDownload()
+      }),
+    []
+  )
 
   if (user === undefined) return null
   if (!user) return <Login onLogin={setUser} />
@@ -179,7 +230,12 @@ function Screen(): React.JSX.Element | null {
         </div>
       </aside>
       {/* Both stay mounted: the face scan starts with Caras and must run while Fotos is on screen. */}
-      <main className="min-w-0 flex-1">
+      {offline && (
+        <div role="status" className="fixed top-4 left-1/2 z-50 -translate-x-1/2 rounded-full bg-neutral-800 px-4 py-2 text-sm text-neutral-200 shadow-lg ring-1 ring-white/10">
+          Sin conexión
+        </div>
+      )}
+      <main key={reconnects} className="min-w-0 flex-1">
         <div hidden={section !== 'photos'} className="h-full">
           <Photos />
         </div>

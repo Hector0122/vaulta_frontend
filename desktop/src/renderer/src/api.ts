@@ -1,4 +1,6 @@
 // Renderer side of the API: every call goes through main (which holds the tokens).
+import { isOffline } from '../../shared/offline'
+
 let expired: () => void = () => {}
 export const onSessionExpired = (cb: () => void): void => {
   expired = cb
@@ -10,12 +12,29 @@ export function errorText(e: unknown): string {
   return msg.replace(/^Error invoking remote method '[^']+': (Error: )?/, '')
 }
 
+/** Whether the server is out of reach: every call tells, one "Sin conexión" notice shows it. */
+let offline = false
+const offlineListeners = new Set<(offline: boolean) => void>()
+export function setOffline(value: boolean): void {
+  if (value === offline) return
+  offline = value
+  offlineListeners.forEach((l) => l(value))
+}
+export function onOfflineChange(cb: (offline: boolean) => void): () => void {
+  offlineListeners.add(cb)
+  return () => offlineListeners.delete(cb)
+}
+
 export async function api<T>(method: 'GET' | 'POST' | 'PATCH' | 'DELETE', path: string, body?: unknown): Promise<T> {
   try {
-    return await window.api.request<T>(method, path, body)
+    const res = await window.api.request<T>(method, path, body)
+    setOffline(false)
+    return res
   } catch (e) {
-    if (errorText(e) === 'Sesión expirada') expired()
-    throw new Error(errorText(e))
+    const msg = errorText(e)
+    setOffline(isOffline(msg)) // any other error came from the server, so it is reachable
+    if (msg === 'Sesión expirada') expired()
+    throw new Error(msg)
   }
 }
 

@@ -62,4 +62,16 @@ describe('Session', () => {
     expect(await s.user()).toBeNull()
     expect(fake.calls).not.toContain('/auth/logout')
   })
+
+  it('says "Sin conexión" when the server cannot be reached, and keeps the session', async () => {
+    const fake = fakeApi({ refreshOk: true })
+    let down = false
+    const s = newSession(((url: string, init: RequestInit) =>
+      down ? Promise.reject(new TypeError('fetch failed')) : fake.fetchFn(url, init)) as typeof fetch)
+    await s.login('a@b.c', 'pw')
+    down = true
+    await expect(s.request('GET', '/faces/people')).rejects.toThrow('Sin conexión')
+    await expect(s.login('a@b.c', 'pw')).rejects.toThrow('Sin conexión')
+    expect(await s.user()).toEqual(user)
+  })
 })
