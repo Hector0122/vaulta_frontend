@@ -25,6 +25,8 @@ export interface VaultaAPI {
   chooseUploadFolder(): Promise<UploadStatus>
   stopUpload(): Promise<UploadStatus>
   onUploadStatus(cb: (s: UploadStatus) => void): () => void
+  /** Looks for new files in the folder now (e.g. when the connection comes back). */
+  syncUpload(): void
 
   downloadStatus(): Promise<DownloadStatus>
   /** Compares the cloud with the folder again. */
@@ -102,6 +104,16 @@ export interface UnconfirmedFace {
   faceUri?: string
   box?: FaceBox
   suggestions: { personName: string; distance: number }[]
+}
+
+/** A named face the engine doubts. suggestion: who it looks like instead; null = the new engine sees no face there. */
+export interface DoubtfulFace {
+  id: string
+  photoId: string
+  personName: string
+  suggestion: string | null
+  faceUri: string
+  box: FaceBox
 }
 
 export interface PersonPhoto {

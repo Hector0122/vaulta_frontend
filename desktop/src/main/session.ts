@@ -3,6 +3,7 @@
 // renderer; it asks main to make API calls through request().
 import { openAsBlob } from 'fs'
 import { readFile, rename, rm, writeFile } from 'fs/promises'
+import { OFFLINE } from '../shared/offline'
 import type { User } from '../shared/types'
 
 /** The subset of Electron's safeStorage used here (injectable for tests). */
@@ -26,6 +27,10 @@ interface Tokens {
   token: string
   refreshToken: string
   user: User
+}
+
+const offline = (): never => {
+  throw new Error(OFFLINE)
 }
 
 export class Session {
@@ -69,7 +74,7 @@ export class Session {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email, password })
-    })
+    }).catch(offline)
     if (res.status === 401) throw new Error('Correo o contraseña incorrectos')
     if (!res.ok) throw new Error(`Error ${res.status} al iniciar sesión`)
     const t = (await res.json()) as Tokens
@@ -120,7 +125,7 @@ export class Session {
           ...(body !== undefined && !isForm ? { 'Content-Type': 'application/json' } : {})
         },
         body: isForm ? body : body !== undefined ? JSON.stringify(body) : undefined
-      })
+      }).catch(offline)
       if (res.status === 401) {
         if (attempt === 0 && (await this.refresh())) continue
         await this.logout()

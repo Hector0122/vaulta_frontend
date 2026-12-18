@@ -128,6 +128,7 @@ async function main(): Promise<void> {
   )
   ipcMain.handle('download:status', () => downloader.status())
   ipcMain.on('download:check', () => void downloader.check())
+  ipcMain.on('upload:sync', () => void uploader.sync())
   ipcMain.on('download:start', () => void downloader.download())
   void downloader.check()
   // The folder watcher can miss changes (network or unplugged disks): look again every 10 minutes.

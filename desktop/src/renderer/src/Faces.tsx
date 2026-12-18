@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
-import type { FaceMatch, Person, PersonPhoto, ScanProgress, UnconfirmedFace } from '../../shared/types'
+import type { DoubtfulFace, FaceMatch, Person, PersonPhoto, ScanProgress, UnconfirmedFace } from '../../shared/types'
 import { faceCrop, type FaceBox } from '../../shared/crop'
 import { toggleSelection } from '../../shared/selection'
-import { api, inBatches, q } from './api'
+import { isOffline } from '../../shared/offline'
+import { api, inBatches, q, setOffline } from './api'
 
 type Busy = (fn: () => Promise<void>) => Promise<void>
 
@@ -126,7 +127,8 @@ function AssignBar({
   fixedName,
   onAssign,
   onIgnore,
-  onClear
+  onClear,
+  extra
 }: {
   count: number
   names: string[]
@@ -136,6 +138,8 @@ function AssignBar({
   onAssign: (name: string) => void
   onIgnore: () => void
   onClear: () => void
+  /** One more action, shown next to Ignorar. */
+  extra?: { label: string; onClick: () => void }
 }): React.JSX.Element | null {
   const [name, setName] = useState('')
   if (count === 0) return null
@@ -174,6 +178,11 @@ function AssignBar({
       <button className="btn-accent shrink-0" disabled={busy || !target}>
         {fixedName ? `Es ${fixedName}` : 'Asignar'}
       </button>
+      {extra && (
+        <button type="button" className="btn shrink-0" disabled={busy} onClick={extra.onClick}>
+          {extra.label}
+        </button>
+      )}
       <button type="button" className="btn shrink-0" disabled={busy} onClick={onIgnore}>
         Ignorar
       </button>
@@ -184,8 +193,9 @@ function AssignBar({
   )
 }
 
+/** Offline is not shown here: the app-wide "Sin conexión" notice covers it. */
 function ErrorLine({ error }: { error: string }): React.JSX.Element | null {
-  return error ? (
+  return error && !isOffline(error) ? (
     <p role="alert" className="mb-4 rounded-lg bg-red-500/10 px-4 py-2 text-sm text-red-400">
       {error}
     </p>
@@ -194,6 +204,120 @@ function ErrorLine({ error }: { error: string }): React.JSX.Element | null {
 
 const confirmAs = (personName: string) => ({ personName, confirmed: true })
 const IGNORE = { ignored: true }
+
+const CHECKED = { checked: true }
+
+/** Named faces the engine doubts, one person at a time (so whole groups, like the dogs, can be left alone). */
+function Doubtful({ names, onChanged }: { names: string[]; onChanged: () => void }): React.JSX.Element {
+  const [faces, setFaces] = useState<DoubtfulFace[] | null>(null)
+  const [who, setWho] = useState<string | null>(null)
+  const { busy, error, run } = useBusy()
+  const counts = new Map<string, number>()
+  for (const f of faces ?? []) counts.set(f.personName, (counts.get(f.personName) ?? 0) + 1)
+  const people = [...counts].sort((a, b) => b[1] - a[1])
+  const person = who && counts.has(who) ? who : (people[0]?.[0] ?? null)
+  // Faces that look like someone else first: those have an answer ready.
+  const shown = (faces ?? [])
+    .filter((f) => f.personName === person)
+    .sort((a, b) => Number(!a.suggestion) - Number(!b.suggestion))
+  const sel = useSelection(shown.map((f) => f.id))
+
+  const load = useCallback(() => run(async () => setFaces(await api('GET', '/faces/doubtful'))), [run])
+  useEffect(() => {
+    load()
+  }, [load])
+
+  const patch = (ids: string[], data: object): Promise<void> =>
+    run(async () => {
+      try {
+        await inBatches(ids, (id) => api('PATCH', `/faces/${id}`, data))
+        const done = new Set(ids)
+        setFaces((f) => f?.filter((x) => !done.has(x.id)) ?? null)
+        sel.clear()
+        onChanged()
+      } catch (e) {
+        await load()
+        throw e
+      }
+    })
+
+  if (!faces)
+    return (
+      <>
+        <ErrorLine error={error} />
+        {busy && <p className="text-sm text-neutral-400">Revisando todos los nombres… (tarda unos segundos)</p>}
+      </>
+    )
+  return (
+    <>
+      <ErrorLine error={error} />
+      {people.length === 0 ? (
+        <div className="flex items-center gap-3 text-sm text-neutral-400">
+          <span>No hay nombres dudosos.</span>
+          <button className="btn" onClick={load} disabled={busy}>
+            Recargar
+          </button>
+        </div>
+      ) : (
+        <>
+          <div className="mb-4 flex flex-wrap gap-2">
+            {people.map(([name, n]) => (
+              <button
+                key={name}
+                aria-pressed={name === person}
+                onClick={() => {
+                  setWho(name)
+                  sel.clear()
+                }}
+                className={`rounded-full px-3 py-1 text-sm ring-1 ${
+                  name === person ? 'bg-violet-500/20 text-white ring-violet-500' : 'text-neutral-300 ring-white/10 hover:bg-white/5'
+                }`}
+              >
+                {name} ({n})
+              </button>
+            ))}
+          </div>
+          <div className="mb-4 flex items-center gap-3 text-sm text-neutral-400">
+            <span>
+              Caras con el nombre {person} que al motor no le cuadran. Confirma, corrige o ignora; Shift+clic para un rango.
+            </span>
+            <button className="btn" onClick={sel.all}>
+              Seleccionar todas
+            </button>
+            <button className="btn" onClick={load} disabled={busy}>
+              Recargar
+            </button>
+          </div>
+          <TileGrid
+            selected={sel.selected}
+            onToggle={sel.toggle}
+            tiles={shown.map((f) => ({
+              id: f.id,
+              uri: null,
+              face: { uri: f.faceUri, box: f.box },
+              caption: f.suggestion ? `Se parece a ${f.suggestion}` : 'El motor nuevo no ve una cara aquí',
+              chips: [
+                ...(f.suggestion
+                  ? [{ label: `Es ${f.suggestion}`, onClick: () => patch([f.id], confirmAs(f.suggestion as string)) }]
+                  : []),
+                { label: `Sí es ${f.personName}`, onClick: () => patch([f.id], CHECKED) }
+              ]
+            }))}
+          />
+        </>
+      )}
+      <AssignBar
+        count={sel.selected.size}
+        names={names}
+        busy={busy}
+        onAssign={(name) => patch([...sel.selected], confirmAs(name))}
+        onIgnore={() => patch([...sel.selected], IGNORE)}
+        onClear={sel.clear}
+        extra={person ? { label: `Sí es ${person}`, onClick: () => patch([...sel.selected], CHECKED) } : undefined}
+      />
+    </>
+  )
+}
 
 function Review({ names, onChanged }: { names: string[]; onChanged: () => void }): React.JSX.Element {
   const [faces, setFaces] = useState<UnconfirmedFace[] | null>(null)
@@ -485,6 +609,7 @@ function ScanStatus({ onShowNew }: { onShowNew: () => void }): React.JSX.Element
   useEffect(() => {
     const off = window.api.onScanProgress((next) => {
       setP(next)
+      if (isOffline(next.error)) setOffline(true) // the scan runs in another window, with its own api()
       if (next.done === 0) setSeen(0) // a new run counts from zero
     })
     window.api.scanControl('start')
@@ -507,11 +632,11 @@ function ScanStatus({ onShowNew }: { onShowNew: () => void }): React.JSX.Element
         : `Escaneando caras… ${counts}`,
     paused: `Escaneo en pausa (${counts})`,
     idle: p.done > 0 ? `Escaneo terminado: ${counts}` : 'Caras al día: no hay fotos por escanear',
-    error: `El escaneo se detuvo: ${p.error}`
+    error: isOffline(p.error) ? 'Escaneo en espera: sin conexión' : `El escaneo se detuvo: ${p.error}`
   }[p.state]
   return (
     <div role="status" className="mb-6 flex flex-wrap items-center gap-3 rounded-lg bg-white/5 px-4 py-2 text-sm text-neutral-400">
-      <span className={p.state === 'error' ? 'text-red-400' : undefined}>
+      <span className={p.state === 'error' && !isOffline(p.error) ? 'text-red-400' : undefined}>
         {text}
         {p.failed > 0 && ` · ${p.failed} no se pudieron leer`}
       </span>
@@ -542,7 +667,7 @@ function ScanStatus({ onShowNew }: { onShowNew: () => void }): React.JSX.Element
 }
 
 export default function Faces(): React.JSX.Element {
-  const [tab, setTab] = useState<'review' | 'people'>('review')
+  const [tab, setTab] = useState<'review' | 'doubtful' | 'people'>('review')
   const [person, setPerson] = useState<string | null>(null)
   const [people, setPeople] = useState<Person[]>([])
   const { error, run } = useBusy()
@@ -577,12 +702,17 @@ export default function Faces(): React.JSX.Element {
             <button role="tab" aria-selected={tab === 'review'} className="nav-item w-auto" aria-current={tab === 'review' ? 'page' : undefined} onClick={() => setTab('review')}>
               Por revisar
             </button>
+            <button role="tab" aria-selected={tab === 'doubtful'} className="nav-item w-auto" aria-current={tab === 'doubtful' ? 'page' : undefined} onClick={() => setTab('doubtful')}>
+              Nombres dudosos
+            </button>
             <button role="tab" aria-selected={tab === 'people'} className="nav-item w-auto" aria-current={tab === 'people' ? 'page' : undefined} onClick={() => setTab('people')}>
               Personas ({people.length})
             </button>
           </div>
           {tab === 'review' ? (
             <Review key={reviewKey} names={names} onChanged={loadPeople} />
+          ) : tab === 'doubtful' ? (
+            <Doubtful names={names} onChanged={loadPeople} />
           ) : (
             <PeopleGrid people={people} onOpen={setPerson} />
           )}
