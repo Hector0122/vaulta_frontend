@@ -116,6 +116,30 @@ export interface DoubtfulFace {
   box: FaceBox
 }
 
+/** "¿Quién es?": unnamed faces that look alike. key: any of its faces, to ask for the rest. */
+export interface FaceGroup {
+  key: string
+  size: number
+  /** Who the group looks like, if anyone is close enough. */
+  suggestion: string | null
+  faceUri: string
+  box: FaceBox
+}
+
+/** ready=false the first time, while the server groups the faces; updating: it is grouping new faces. */
+export interface FaceGroups {
+  ready: boolean
+  updating: boolean
+  groups: FaceGroup[]
+}
+
+export interface GroupFace {
+  id: string
+  photoId: string
+  faceUri: string
+  box: FaceBox
+}
+
 export interface PersonPhoto {
   id: string
   uri: string

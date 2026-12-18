@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import type { DoubtfulFace, FaceMatch, Person, PersonPhoto, ScanProgress, UnconfirmedFace } from '../../shared/types'
+import type { DoubtfulFace, FaceGroup, FaceGroups, FaceMatch, GroupFace, Person, PersonPhoto, ScanProgress, UnconfirmedFace } from '../../shared/types'
 import { faceCrop, type FaceBox } from '../../shared/crop'
 import { toggleSelection } from '../../shared/selection'
 import { isOffline } from '../../shared/offline'
@@ -204,6 +204,149 @@ function ErrorLine({ error }: { error: string }): React.JSX.Element | null {
 
 const confirmAs = (personName: string) => ({ personName, confirmed: true })
 const IGNORE = { ignored: true }
+
+/** "¿Quién es?": the server groups unnamed faces that look alike; open one, take out who doesn't fit, name it. */
+function Groups({ names, onChanged }: { names: string[]; onChanged: () => void }): React.JSX.Element {
+  const [data, setData] = useState<FaceGroups | null>(null)
+  const [open, setOpen] = useState<FaceGroup | null>(null)
+  const { busy, error, run } = useBusy()
+
+  const load = useCallback(() => run(async () => setData(await api('GET', '/faces/groups'))), [run])
+  useEffect(() => {
+    load()
+  }, [load])
+  // While the server is still grouping, ask again every few seconds.
+  const waiting = !!data && (!data.ready || data.updating)
+  useEffect(() => {
+    if (!waiting) return
+    const timer = setInterval(load, 5000)
+    return () => clearInterval(timer)
+  }, [waiting, load])
+
+  if (open)
+    return (
+      <GroupView
+        group={open}
+        names={names}
+        onChanged={onChanged}
+        onBack={() => {
+          setOpen(null)
+          load()
+        }}
+      />
+    )
+  return (
+    <>
+      <ErrorLine error={error} />
+      {data && !data.ready && (
+        <p className="text-sm text-neutral-400">Agrupando las caras parecidas… la primera vez tarda un par de minutos.</p>
+      )}
+      {data?.ready && (
+        <>
+          <div className="mb-6 flex items-center gap-3 text-sm text-neutral-400">
+            <span>
+              {data.groups.length === 0
+                ? 'No hay grupos por nombrar.'
+                : `${data.groups.length === 1 ? '1 grupo' : `${data.groups.length} grupos`} de caras parecidas sin nombre. Abre uno, quita las que no sean y ponle nombre.`}
+            </span>
+            {data.updating && <span>Agrupando caras nuevas…</span>}
+            <button className="btn" onClick={load} disabled={busy}>
+              Recargar
+            </button>
+          </div>
+          <ul className="grid grid-cols-[repeat(auto-fill,minmax(140px,1fr))] gap-6">
+            {data.groups.map((g) => (
+              <li key={g.key}>
+                <button onClick={() => setOpen(g)} className="group flex w-full flex-col items-center gap-2">
+                  <span className="relative aspect-square w-full overflow-hidden rounded-full bg-white/5 ring-2 ring-transparent transition group-hover:ring-violet-500">
+                    <FaceImage uri={g.faceUri} box={g.box} />
+                  </span>
+                  <span className="w-full truncate text-center text-sm font-medium">
+                    {g.suggestion ? `¿Es ${g.suggestion}?` : '¿Quién es?'}
+                  </span>
+                  <span className="text-xs text-neutral-500">{g.size} caras</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </>
+  )
+}
+
+function GroupView({
+  group,
+  names,
+  onBack,
+  onChanged
+}: {
+  group: FaceGroup
+  names: string[]
+  onBack: () => void
+  onChanged: () => void
+}): React.JSX.Element {
+  const [faces, setFaces] = useState<GroupFace[] | null>(null)
+  const { busy, error, run } = useBusy()
+  const sel = useSelection(faces?.map((f) => f.id) ?? [])
+
+  useEffect(() => {
+    run(async () => setFaces(await api('GET', `/faces/groups/${q(group.key)}`)))
+  }, [run, group.key])
+  // All chosen to start: the user only takes out the faces of someone else.
+  const loaded = faces !== null
+  useEffect(() => {
+    if (loaded) sel.all()
+    // once, when the faces arrive (sel changes every render)
+  }, [loaded])
+
+  const apply = (data: { personName: string } | { ignored: true }): Promise<void> =>
+    run(async () => {
+      await api('POST', '/faces/update-many', { ids: [...sel.selected], ...data })
+      onChanged()
+      const left = (faces ?? []).filter((f) => !sel.selected.has(f.id))
+      sel.clear()
+      if (left.length === 0) onBack()
+      else setFaces(left)
+    })
+
+  return (
+    <>
+      <div className="mb-6 flex flex-wrap items-center gap-3">
+        <button className="icon" aria-label="Volver a los grupos" onClick={onBack}>
+          ←
+        </button>
+        <h2 className="font-display text-2xl">{group.suggestion ? `¿Es ${group.suggestion}?` : '¿Quién es?'}</h2>
+        {faces && (
+          <span className="text-sm text-neutral-500">
+            {faces.length === 1 ? '1 cara' : `${faces.length} caras`} · quita las que no sean de la misma persona y ponle nombre
+          </span>
+        )}
+      </div>
+      <ErrorLine error={error} />
+      {faces && (
+        <TileGrid
+          selected={sel.selected}
+          onToggle={sel.toggle}
+          tiles={faces.map((f) => ({ id: f.id, uri: null, face: { uri: f.faceUri, box: f.box } }))}
+        />
+      )}
+      <AssignBar
+        count={sel.selected.size}
+        names={names}
+        busy={busy}
+        onAssign={(personName) => apply({ personName })}
+        onIgnore={() => apply({ ignored: true })}
+        onClear={sel.clear}
+        extra={
+          group.suggestion
+            ? { label: `Es ${group.suggestion}`, onClick: () => apply({ personName: group.suggestion as string }) }
+            : undefined
+        }
+      />
+    </>
+  )
+}
 
 const CHECKED = { checked: true }
 
@@ -667,7 +810,7 @@ function ScanStatus({ onShowNew }: { onShowNew: () => void }): React.JSX.Element
 }
 
 export default function Faces(): React.JSX.Element {
-  const [tab, setTab] = useState<'review' | 'doubtful' | 'people'>('review')
+  const [tab, setTab] = useState<'review' | 'groups' | 'doubtful' | 'people'>('review')
   const [person, setPerson] = useState<string | null>(null)
   const [people, setPeople] = useState<Person[]>([])
   const { error, run } = useBusy()
@@ -702,6 +845,9 @@ export default function Faces(): React.JSX.Element {
             <button role="tab" aria-selected={tab === 'review'} className="nav-item w-auto" aria-current={tab === 'review' ? 'page' : undefined} onClick={() => setTab('review')}>
               Por revisar
             </button>
+            <button role="tab" aria-selected={tab === 'groups'} className="nav-item w-auto" aria-current={tab === 'groups' ? 'page' : undefined} onClick={() => setTab('groups')}>
+              ¿Quién es?
+            </button>
             <button role="tab" aria-selected={tab === 'doubtful'} className="nav-item w-auto" aria-current={tab === 'doubtful' ? 'page' : undefined} onClick={() => setTab('doubtful')}>
               Nombres dudosos
             </button>
@@ -711,6 +857,8 @@ export default function Faces(): React.JSX.Element {
           </div>
           {tab === 'review' ? (
             <Review key={reviewKey} names={names} onChanged={loadPeople} />
+          ) : tab === 'groups' ? (
+            <Groups names={names} onChanged={loadPeople} />
           ) : tab === 'doubtful' ? (
             <Doubtful names={names} onChanged={loadPeople} />
           ) : (
