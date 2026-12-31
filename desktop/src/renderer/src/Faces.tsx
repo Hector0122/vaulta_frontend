@@ -209,9 +209,19 @@ const IGNORE = { ignored: true }
 function Groups({ names, onChanged }: { names: string[]; onChanged: () => void }): React.JSX.Element {
   const [data, setData] = useState<FaceGroups | null>(null)
   const [open, setOpen] = useState<FaceGroup | null>(null)
+  const [notice, setNotice] = useState('')
   const { busy, error, run } = useBusy()
 
   const load = useCallback(() => run(async () => setData(await api('GET', '/faces/groups'))), [run])
+  /** Back from a group: fix that group on screen right away, then check the rest in the background. */
+  const back = (left: number | null, alreadyNamed = false): void => {
+    const key = open?.key
+    setOpen(null)
+    if (left !== null)
+      setData((d) => d && { ...d, groups: d.groups.flatMap((g) => (g.key !== key ? [g] : left >= 3 ? [{ ...g, size: left }] : [])) })
+    if (alreadyNamed) setNotice('Las caras de ese grupo ya tenían nombre (se nombraron solas); lo quité de la lista.')
+    void load()
+  }
   useEffect(() => {
     load()
   }, [load])
@@ -223,21 +233,13 @@ function Groups({ names, onChanged }: { names: string[]; onChanged: () => void }
     return () => clearInterval(timer)
   }, [waiting, load])
 
-  if (open)
-    return (
-      <GroupView
-        group={open}
-        names={names}
-        onChanged={onChanged}
-        onBack={() => {
-          setOpen(null)
-          load()
-        }}
-      />
-    )
   return (
     <>
-      <ErrorLine error={error} />
+      {open && <GroupView key={open.key} group={open} names={names} onChanged={onChanged} onBack={back} />}
+      {/* Stays mounted while a group is open: coming back shows it at once, pictures already loaded. */}
+      <div hidden={!!open}>
+        <ErrorLine error={error} />
+        {notice && <p className="mb-4 text-sm text-neutral-400">{notice}</p>}
       {data && !data.ready && (
         <p className="text-sm text-neutral-400">Agrupando las caras parecidas… la primera vez tarda un par de minutos.</p>
       )}
@@ -257,7 +259,13 @@ function Groups({ names, onChanged }: { names: string[]; onChanged: () => void }
           <ul className="grid grid-cols-[repeat(auto-fill,minmax(140px,1fr))] gap-6">
             {data.groups.map((g) => (
               <li key={g.key}>
-                <button onClick={() => setOpen(g)} className="group flex w-full flex-col items-center gap-2">
+                <button
+                  onClick={() => {
+                    setNotice('')
+                    setOpen(g)
+                  }}
+                  className="group flex w-full flex-col items-center gap-2"
+                >
                   <span className="relative aspect-square w-full overflow-hidden rounded-full bg-white/5 ring-2 ring-transparent transition group-hover:ring-violet-500">
                     <FaceImage uri={g.faceUri} box={g.box} />
                   </span>
@@ -271,6 +279,7 @@ function Groups({ names, onChanged }: { names: string[]; onChanged: () => void }
           </ul>
         </>
       )}
+      </div>
     </>
   )
 }
@@ -283,7 +292,8 @@ function GroupView({
 }: {
   group: FaceGroup
   names: string[]
-  onBack: () => void
+  /** How many faces of the group are left without a name (null: not known yet); alreadyNamed: none were left on arrival. */
+  onBack: (left: number | null, alreadyNamed?: boolean) => void
   onChanged: () => void
 }): React.JSX.Element {
   const [faces, setFaces] = useState<GroupFace[] | null>(null)
@@ -293,10 +303,13 @@ function GroupView({
   useEffect(() => {
     run(async () => setFaces(await api('GET', `/faces/groups/${q(group.key)}`)))
   }, [run, group.key])
-  // All chosen to start: the user only takes out the faces of someone else.
+  // All chosen to start: the user only takes out the faces of someone else. Nothing left (named
+  // automatically meanwhile): straight back to the list.
   const loaded = faces !== null
   useEffect(() => {
-    if (loaded) sel.all()
+    if (!faces) return
+    if (faces.length === 0) onBack(0, true)
+    else sel.all()
     // once, when the faces arrive (sel changes every render)
   }, [loaded])
 
@@ -306,14 +319,14 @@ function GroupView({
       onChanged()
       const left = (faces ?? []).filter((f) => !sel.selected.has(f.id))
       sel.clear()
-      if (left.length === 0) onBack()
+      if (left.length === 0) onBack(0)
       else setFaces(left)
     })
 
   return (
     <>
       <div className="mb-6 flex flex-wrap items-center gap-3">
-        <button className="icon" aria-label="Volver a los grupos" onClick={onBack}>
+        <button className="icon" aria-label="Volver a los grupos" onClick={() => onBack(faces?.length ?? null)}>
           ←
         </button>
         <h2 className="font-display text-2xl">{group.suggestion ? `¿Es ${group.suggestion}?` : '¿Quién es?'}</h2>
@@ -324,6 +337,7 @@ function GroupView({
         )}
       </div>
       <ErrorLine error={error} />
+      {!faces && busy && <p className="text-sm text-neutral-400">Cargando caras…</p>}
       {faces && (
         <TileGrid
           selected={sel.selected}
