@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { DoubtfulFace, FaceGroup, FaceGroups, FaceMatch, GroupFace, Person, PersonPhoto, ScanProgress, UnconfirmedFace } from '../../shared/types'
 import { faceCrop, type FaceBox } from '../../shared/crop'
+import { withGroupLeft } from '../../shared/groups'
 import { toggleSelection } from '../../shared/selection'
 import { isOffline } from '../../shared/offline'
 import { api, inBatches, q, setOffline } from './api'
@@ -212,13 +213,25 @@ function Groups({ names, onChanged }: { names: string[]; onChanged: () => void }
   const [notice, setNotice] = useState('')
   const { busy, error, run } = useBusy()
 
-  const load = useCallback(() => run(async () => setData(await api('GET', '/faces/groups'))), [run])
+  /** Bumped on every return from a group: a list asked for before it still has the faces just named. */
+  const returns = useRef(0)
+  const load = useCallback(
+    () =>
+      run(async () => {
+        const asked = returns.current
+        const next = await api<FaceGroups>('GET', '/faces/groups')
+        if (asked !== returns.current) return
+        setData(next)
+        // No groups at all: the server restarted and lost them, so that group was not empty after all.
+        if (!next.ready) setNotice('')
+      }),
+    [run]
+  )
   /** Back from a group: fix that group on screen right away, then check the rest in the background. */
   const back = (left: number | null, alreadyNamed = false): void => {
-    const key = open?.key
+    if (open && left !== null) setData((d) => d && { ...d, groups: withGroupLeft(d.groups, open.key, left) })
     setOpen(null)
-    if (left !== null)
-      setData((d) => d && { ...d, groups: d.groups.flatMap((g) => (g.key !== key ? [g] : left >= 3 ? [{ ...g, size: left }] : [])) })
+    returns.current++
     if (alreadyNamed) setNotice('Las caras de ese grupo ya tenían nombre (se nombraron solas); lo quité de la lista.')
     void load()
   }
@@ -240,45 +253,45 @@ function Groups({ names, onChanged }: { names: string[]; onChanged: () => void }
       <div hidden={!!open}>
         <ErrorLine error={error} />
         {notice && <p className="mb-4 text-sm text-neutral-400">{notice}</p>}
-      {data && !data.ready && (
-        <p className="text-sm text-neutral-400">Agrupando las caras parecidas… la primera vez tarda un par de minutos.</p>
-      )}
-      {data?.ready && (
-        <>
-          <div className="mb-6 flex items-center gap-3 text-sm text-neutral-400">
-            <span>
-              {data.groups.length === 0
-                ? 'No hay grupos por nombrar.'
-                : `${data.groups.length === 1 ? '1 grupo' : `${data.groups.length} grupos`} de caras parecidas sin nombre. Abre uno, quita las que no sean y ponle nombre.`}
-            </span>
-            {data.updating && <span>Agrupando caras nuevas…</span>}
-            <button className="btn" onClick={load} disabled={busy}>
-              Recargar
-            </button>
-          </div>
-          <ul className="grid grid-cols-[repeat(auto-fill,minmax(140px,1fr))] gap-6">
-            {data.groups.map((g) => (
-              <li key={g.key}>
-                <button
-                  onClick={() => {
-                    setNotice('')
-                    setOpen(g)
-                  }}
-                  className="group flex w-full flex-col items-center gap-2"
-                >
-                  <span className="relative aspect-square w-full overflow-hidden rounded-full bg-white/5 ring-2 ring-transparent transition group-hover:ring-violet-500">
-                    <FaceImage uri={g.faceUri} box={g.box} />
-                  </span>
-                  <span className="w-full truncate text-center text-sm font-medium">
-                    {g.suggestion ? `¿Es ${g.suggestion}?` : '¿Quién es?'}
-                  </span>
-                  <span className="text-xs text-neutral-500">{g.size} caras</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
+        {data && !data.ready && (
+          <p className="text-sm text-neutral-400">Agrupando las caras parecidas… la primera vez tarda un par de minutos.</p>
+        )}
+        {data?.ready && (
+          <>
+            <div className="mb-6 flex items-center gap-3 text-sm text-neutral-400">
+              <span>
+                {data.groups.length === 0
+                  ? 'No hay grupos por nombrar.'
+                  : `${data.groups.length === 1 ? '1 grupo' : `${data.groups.length} grupos`} de caras parecidas sin nombre. Abre uno, quita las que no sean y ponle nombre.`}
+              </span>
+              {data.updating && <span>Agrupando caras nuevas…</span>}
+              <button className="btn" onClick={load} disabled={busy}>
+                Recargar
+              </button>
+            </div>
+            <ul className="grid grid-cols-[repeat(auto-fill,minmax(140px,1fr))] gap-6">
+              {data.groups.map((g) => (
+                <li key={g.key}>
+                  <button
+                    onClick={() => {
+                      setNotice('')
+                      setOpen(g)
+                    }}
+                    className="group flex w-full flex-col items-center gap-2"
+                  >
+                    <span className="relative aspect-square w-full overflow-hidden rounded-full bg-white/5 ring-2 ring-transparent transition group-hover:ring-violet-500">
+                      <FaceImage uri={g.faceUri} box={g.box} />
+                    </span>
+                    <span className="w-full truncate text-center text-sm font-medium">
+                      {g.suggestion ? `¿Es ${g.suggestion}?` : '¿Quién es?'}
+                    </span>
+                    <span className="text-xs text-neutral-500">{g.size} caras</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
       </div>
     </>
   )
